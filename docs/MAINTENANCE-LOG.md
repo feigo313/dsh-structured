@@ -881,3 +881,13 @@
 - **验证**：`npm test` 133/133 pass（2,508.6 ms）；`desktop-check` 全 PASS（真实宿主 0.2.2-rc.5）；`npm pack --dry-run` 59 文件 / 1,565,437 B / unpacked 2,315,346（含原型；发布态 1,560,575 / 2,293,215）。
 - **本轮动作**：无 issue 可修；核对三端、Release 资产与 CI；追加日志并本地提交（仅日志）。不 push / 不 tag / 不发布 / 不开市场 PR。
 - **下一步**：1.2.0 等 Boss 明确说开始；讲解卡原型继续挂起。
+
+## 2026-11-29 · 第 63 轮（每日巡检；1.3.8 监控模式首轮）
+
+- **issue 水位**：open issue **0**、open repo PR **0**；issues API 4 条历史项（#2 / #3 / #5 / #6）全 CLOSED，repo PR #3 MERGED；无新 issue/PR，无分诊或 `structured-test` 复现对象（本机仍无该 profile）。
+- **线上快照（2026-11-29 15:31–15:37 +08 抓取）**：远端 main `5f1dc9d`（tree `566a713c`）与本地 HEAD `765931f`（同 tree `566a713c`）**同树异 sha**，工作区干净；CI 最近 10 次全 **success**（最新 run `46125130254`，head `5f1dc9d`，2026-11-28T08:17:38Z）；npm `dist-tags.latest = 1.3.8`（52 版本，shasum `2d53f194…`，integrity `sha512-uXY5ww…`，64 文件 / unpacked 2,938,343）；Release `v1.3.8` 资产 `dsh-structured-1.3.8.tgz` 1,895,050 B / sha256 `455c9b95…`（2026-11-28T07:49:35Z，非 draft / 非 prerelease）。
+- **一致性复核（本轮实测）**：`npm pack dsh-structured@1.3.8` 与 Release 资产均为 1,895,050 B、sha256 `455c9b95…`，**逐字节相同**；本地 `npm pack --dry-run --json --ignore-scripts` 仍 **64 文件 / 1,895,050 B / unpacked 2,938,343 B**，`docs/MAINTENANCE*.md` 不在包内（本条追加不改变包计数）。桌面 profile `package.json` / `pnpm-lock.yaml` / `node_modules` 三处均 **1.3.8**。
+- **市场闭环**：PR **#19540 已 MERGED**（2026-11-28T16:33:09Z），`Submission gate` 与 `check` 两个 check 均 **success**；上游 `data/plugins/feigo313__dsh-structured.yml` 的 `tarball` 已核为 `releases/download/v1.3.8/dsh-structured-1.3.8.tgz`。2026-11-28 日志遗留①（#19540 open / listing 仍 v1.3.7）**已闭环**；本轮未改市场 PR。
+- **零信任判定（无 open 项，仅历史条目复核）**：#2 **部分成立**（标题图标换行错位成立、0.9.6 已修；公式渲染不成立——宿主 `singleDollarTextMath`，插件全文 0 处 katex）；#5 **成立且已修**（1.1.0 状态单元格只写属性 + CSS，npm test 113/113）；#6 **成立为已交付功能请求**（DSH 黑白原色主题随 1.1.7 上线，自定义配色后置，2026-11-19 closed completed）；repo PR #3 已 MERGED（历史 first-glance）；市场 #19540 **成立**（diff 仅 listing tarball 一行，无夹带 / 无新增网络或凭据读取，来源 owner fork，check 绿后合并）。本轮无新增成立项、无需回复或关闭任何 issue/PR。
+- **本轮动作**：只读抓取 + 实测验证 + 追加本日志；**未**执行 push / tag / Release / npm publish / 市场 PR 修改，**未**改 `src/` / `lib/` / 版本号。观测口径：本机 `git fetch` 到 github.com:443 仍超时（300 s），ref 已由早前成功的 `git fetch origin main` 更新到 `5f1dc9d`，`gh api` 与 npm registry 正常。
+- **下一步**：① #19540 已合并，三端（GitHub / npm / 市场）与桌面 profile 齐平，无遗留市场动作；② 1.3.x 功能冻结，攒批计数 0，继续每日巡检；③ 任何发版仍需 Boss 明确同意 + consent token，且先满足 §12.0 攒批门槛；④ DSML 残片属上游网关问题，本仓不修。
