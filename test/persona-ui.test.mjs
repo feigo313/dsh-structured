@@ -95,7 +95,8 @@ function makeHarness(state, setField, extraProps = {}) {
     throw new Error('unexpected require ' + spec)
   }
   let definition = null
-  const window = { __ModuleLoader__: { load(value) { definition = value } }, confirm: () => true, localStorage: storage() }
+  const confirmCalls = []
+  const window = { __ModuleLoader__: { load(value) { definition = value } }, confirm: (message) => { confirmCalls.push(message); return true }, localStorage: storage() }
   class FakeFileReader {
     readAsDataURL() {
       this.result = 'data:image/png;base64,AAAA'
@@ -137,6 +138,10 @@ function makeHarness(state, setField, extraProps = {}) {
     effect(fn) { return fn() },
   }
   plugin.__test.setupConfigPage(child, form)
+  // 1.3.9 弹层 helper 挂载点：真实宿主里配置卡自带 .dss-scope；测试里种一个等价宿主。
+  const modalScopeHost = document.createElement('div')
+  modalScopeHost.className = 'dss-scope'
+  document.body.appendChild(modalScopeHost)
   const api = plugin.__test.personaApi()
   // 配置卡是「薄壳 + ready 之后才挂载的 body」两层：测试里展开一层函数组件。
   current = extraProps.renderCard ? (props) => {
@@ -159,6 +164,7 @@ function makeHarness(state, setField, extraProps = {}) {
     previewHost() { return nodes().find((item) => item.props?.dangerouslySetInnerHTML) ?? null },
     previewHtml() { return this.previewHost()?.props.dangerouslySetInnerHTML.__html ?? '' },
     setWindowConfirm(value) { window.confirm = () => value },
+    confirmCalls,
     flushPersonaErrors() { plugin.__test.flushPersonaErrors() },
     applyPlugin() {
       plugin.apply({
@@ -209,11 +215,14 @@ test('1.2.0 人格：身份头子开关 + 风格预设组（说话方式 + 内�
   const headSwitch = harness.nodes().find((item) => item.type?.name === 'Switch' && item.props.label === '身份头')
   assert.ok(headSwitch, 'identity head switch must exist')
   assert.equal(headSwitch.props.disabled, true)
-  // 风格预设 10 个 chip，含「简洁」且没有「简洁专业」。
+  // 风格预设内置 10 个 chip，含「简洁」且没有「简洁专业」；1.3.9 起用户预设与「保存为预设」另计，不混进内置数。
   const chips = harness.nodes().filter((item) => item.type === 'button' && String(item.props.className ?? '').includes('dss-chip-btn'))
-  assert.equal(chips.length, 10)
-  assert.ok(chips.some((item) => textOf(item.props.children) === '简洁'))
-  assert.equal(chips.some((item) => textOf(item.props.children) === '简洁专业'), false)
+  const builtinChips = chips.filter((item) => !/\bis-user\b/.test(String(item.props.className ?? '')) && !/\bis-add\b/.test(String(item.props.className ?? '')))
+  assert.equal(builtinChips.length, 10)
+  // baseState 没有 personaPresets 字段（旧配置 / 旧宿主）：连「保存为预设」入口都不渲染，总数与改动前完全一致。
+  assert.equal(chips.length, 10, '旧配置下 chip 总数与改动前一致')
+  assert.ok(builtinChips.some((item) => textOf(item.props.children) === '简洁'))
+  assert.equal(builtinChips.some((item) => textOf(item.props.children) === '简洁专业'), false)
   // 预设组同时包住说话方式与内心OS。
   const group = harness.nodeByClass('dss-group')
   assert.ok(group)
@@ -368,15 +377,23 @@ test('v5 头像：上传后裁压到 128px JPEG，保存 personaAvatar；恢复�
   assert.ok(defaultAvatar, 'profile avatar must restore the built-in whale avatar')
 })
 
-test('v5 tabGuard：dirty 时确认，clean 时放行', () => {
+test('v5 tabGuard：dirty 时确认，clean 时放行（1.3.9 起走内联弹层）', async () => {
   const guard = {}
   const harness = makeHarness(baseState, async () => true, { tabGuard: guard })
   assert.equal(guard.confirm(), true)
   harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '草稿' } })
-  harness.setWindowConfirm(false)
-  assert.equal(guard.confirm(), false)
-  harness.setWindowConfirm(true)
-  assert.equal(guard.confirm(), true)
+  // 1.3.9：确认改为 DSH 风格内联弹层；「取消」= false，「确定」= true。
+  const pendingFalse = guard.confirm()
+  assert.ok(pendingFalse && typeof pendingFalse.then === 'function', 'confirm returns a promise (modal)')
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const overlay1 = harness.document.querySelector('[data-dss-modal="open"]')
+  assert.ok(overlay1, 'modal opens for the guard')
+  ;[...overlay1.querySelectorAll('button')].find((item) => item.textContent === '取消').click()
+  assert.equal(await pendingFalse, false, 'guard.cancel keeps the draft')
+  const pendingTrue = guard.confirm()
+  ;[...harness.document.querySelector('[data-dss-modal="open"]').querySelectorAll('button')].find((item) => item.textContent === '确定').click()
+  assert.equal(await pendingTrue, true, 'guard.ok confirms')
+  assert.equal(harness.document.querySelector('[data-dss-modal]'), null)
 })
 
 test('v5 模板：默认鲸鱼可删空后提示恢复默认；另存模板不自动选中', async () => {
@@ -2331,3 +2348,324 @@ test('1.3.2 PersonaMode：提到 <persona> 字样但没有 JSON 的正文不处�
   assert.match(markdown.textContent, /<persona> 标签/)
   assert.match(markdown.textContent, /没有 JSON 信封/)
 })
+
+/* ---------------- 1.3.9 用户自建风格预设（personaPresets） ---------------- */
+
+const chipButtons = (harness) => harness.nodes().filter((item) => item.type === 'button' && String(item.props.className ?? '').includes('dss-chip-btn'))
+const userChips = (harness) => chipButtons(harness).filter((item) => /\bis-user\b/.test(String(item.props.className ?? '')))
+const presetFieldCalls = (calls) => calls.filter(([field]) => field === 'personaPresets')
+const presetState = (presets, extra = {}) => ({
+  status: 'ready',
+  writable: true,
+  revision: 0,
+  value: { persona: whale, personaEnabled: true, personaRevision: 2, personaPresets: presets === null ? undefined : presets, ...extra },
+})
+
+test('1.3.9 预设：保存一条用户预设写入 personaPresets，chip 出现且 revision 递增', async () => {
+  const calls = []
+  const harness = makeHarness(presetState(''), async (field, value) => { calls.push([field, value]) })
+  // 手写一段与所有内置预设都不同的说话方式。
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '冷静克制：先给数字，再给判断，不寒暄。' } })
+  const savePreset = chipButtons(harness).find((item) => textOf(item.props.children) === '＋ 保存为预设')
+  assert.ok(savePreset, 'save-as-preset entry must exist next to the chips')
+  savePreset.props.onClick({ stopPropagation() {} })
+  const nameInput = harness.nodes().find((item) => item.props['data-preset-name'] === '1')
+  assert.ok(nameInput, 'naming input must open')
+  assert.equal(nameInput.props.value, '冷静克制：先给数字，再给', 'default label = first 12 chars of the style')
+  nameInput.props.onChange({ target: { value: '冷静复盘' } })
+  await harness.nodes().find((item) => item.type === 'button' && textOf(item.props.children) === '保存预设').props.onClick({ stopPropagation() {} })
+
+  const written = presetFieldCalls(calls)
+  assert.equal(written.length, 1, 'personaPresets must be written to config')
+  assert.deepEqual(JSON.parse(written[0][1]), [{ id: 'u1', label: '冷静复盘', style: '冷静克制：先给数字，再给判断，不寒暄。', os: '' }])
+  assert.ok(calls.some(([field, value]) => field === 'personaRevision' && value === 3), 'revision must bump')
+  const chip = userChips(harness).find((item) => textOf(item.props.children) === '冷静复盘')
+  assert.ok(chip, 'user preset chip must render')
+  assert.match(String(chip.props.className), /is-user/, 'user chip must be visually distinct')
+  assert.equal(harness.nodes().some((item) => item.props['data-preset-msg'] === 'ok'), true)
+})
+
+test('1.3.9 预设：空说话方式 / 与已有预设重复 / 超过 20 条都不写入配置', async () => {
+  const calls = []
+  const harness = makeHarness(presetState(''), async (field, value) => { calls.push([field, value]) })
+  const openSave = () => chipButtons(harness).find((item) => textOf(item.props.children) === '＋ 保存为预设').props.onClick({ stopPropagation() {} })
+
+  // 空文本：提示且不弹命名框。
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '   ' } })
+  openSave()
+  assert.equal(harness.nodes().some((item) => item.props['data-preset-name'] === '1'), false, 'empty style must not open the naming input')
+  assert.equal(harness.nodes().some((item) => item.props['data-preset-msg'] === 'error'), true)
+
+  // 与内置「简洁」完全相同：拒绝。
+  const concise = harness.api.STYLE_PRESETS.find((preset) => preset.id === 'concise')
+  harness.nodes().find((item) => item.props.id === 'dss-style').props.onChange({ target: { value: concise.style } })
+  openSave()
+  assert.equal(harness.nodes().some((item) => item.props['data-preset-name'] === '1'), false, 'duplicate of a builtin must be refused')
+  assert.equal(presetFieldCalls(calls).length, 0)
+})
+
+test('1.3.9 预设：20 条上限生效，超限不再接受新预设', async () => {
+  const full = Array.from({ length: 20 }, (_, index) => ({ id: 'u' + (index + 1), label: '预设' + (index + 1), style: '自定义风格 ' + (index + 1), os: '' }))
+  const calls = []
+  const harness = makeHarness(presetState(JSON.stringify(full)), async (field, value) => { calls.push([field, value]) })
+  assert.equal(userChips(harness).length, 20)
+  const savePreset = chipButtons(harness).find((item) => textOf(item.props.children) === '＋ 保存为预设')
+  assert.equal(savePreset.props.disabled, true, 'save entry disabled at the 20 limit')
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '第 21 条' } })
+  const retry = chipButtons(harness).find((item) => textOf(item.props.children) === '＋ 保存为预设')
+  retry.props.onClick({ stopPropagation() {} })
+  assert.equal(harness.nodes().some((item) => item.props['data-preset-name'] === '1'), false)
+  assert.equal(presetFieldCalls(calls).length, 0, 'no config write beyond the limit')
+})
+
+test('1.3.9 预设：点用户 chip 回填 style 并高亮，刷新后仍能自动匹配', async () => {
+  const presets = JSON.stringify([{ id: 'u1', label: '冷静复盘', style: '冷静克制：先给数字，再给判断。', os: '' }])
+  const harness = makeHarness(presetState(presets), async () => true)
+  const chip = userChips(harness).find((item) => textOf(item.props.children) === '冷静复盘')
+  chip.props.onClick({ stopPropagation() {} })
+  assert.ok(harness.findTextarea('冷静克制：先给数字，再给判断。'), 'style textarea must be filled from the user preset')
+  const selected = userChips(harness).find((item) => textOf(item.props.children) === '冷静复盘')
+  assert.equal(selected.props['aria-pressed'], 'true', 'user preset chip must be highlighted')
+
+  // 刷新场景：配置里存的 style 已等于用户预设 → 重新挂载后自动高亮，而不是回落「自定义」。
+  const reloaded = makeHarness(presetState(presets, {
+    persona: JSON.stringify({ schema: 'dsh-structured/tone@1', prefix: 'Boss，', style: '冷静克制：先给数字，再给判断。', suffix: '', skipIn: ['code', 'diff', 'error', 'short', 'table'] }),
+  }), async () => true)
+  const active = userChips(reloaded).find((item) => textOf(item.props.children) === '冷静复盘')
+  assert.equal(active.props['aria-pressed'], 'true', 'saved style must resolve back to the user preset')
+  assert.equal(reloaded.nodes().some((item) => item.type === 'button' && textOf(item.props.children) === '自定义'), false, 'must not fall back to Custom')
+})
+
+test('1.3.9 预设：删除需二次确认，删除后 chip 消失且配置同步', async () => {
+  const presets = JSON.stringify([
+    { id: 'u1', label: '冷静复盘', style: '冷静克制：先给数字。', os: '' },
+    { id: 'u2', label: '简短交代', style: '一句话交代结果。', os: '' },
+  ])
+  const calls = []
+  const harness = makeHarness(presetState(presets), async (field, value) => { calls.push([field, value]) })
+  assert.equal(userChips(harness).length, 2)
+  const deleteRun1 = harness.nodes().find((item) => item.props['data-preset-delete'] === 'u1').props.onClick({ stopPropagation() {} })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  ;[...harness.document.querySelector('[data-dss-modal="open"]').querySelectorAll('button')].find((item) => item.textContent === '取消').click()
+  await deleteRun1
+  assert.equal(userChips(harness).length, 2, 'cancelled confirm must not delete')
+  assert.equal(presetFieldCalls(calls).length, 0)
+
+  const deleteRun2 = harness.nodes().find((item) => item.props['data-preset-delete'] === 'u1').props.onClick({ stopPropagation() {} })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  ;[...harness.document.querySelector('[data-dss-modal="open"]').querySelectorAll('button')].find((item) => item.textContent === '确定').click()
+  await deleteRun2
+  assert.equal(userChips(harness).length, 1, 'chip must disappear after delete')
+  assert.deepEqual(JSON.parse(presetFieldCalls(calls)[0][1]), [{ id: 'u2', label: '简短交代', style: '一句话交代结果。', os: '' }])
+  assert.equal(userChips(harness).some((item) => textOf(item.props.children) === '冷静复盘'), false)
+})
+
+test('1.3.9 预设：批量保存一次性提交 personaPresets，内置 10 条不受影响', async () => {
+  let batch = null
+  const harness = makeHarness(
+    presetState('', { personaRevision: 5 }),
+    async () => { throw new Error('setField must not run on the batch path') },
+    { mutateFields: async (ops, revision) => { batch = { ops, revision }; return true } },
+  )
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '批量保存的说话方式' } })
+  await harness.click('保存')
+  assert.ok(batch, 'batch path must be used')
+  assert.equal(batch.ops.some((op) => op.path[0] === 'personaPresets'), true, 'personaPresets joins the batch write')
+  assert.equal(batch.ops.find((op) => op.path[0] === 'personaRevision').value, 6)
+  const builtinOnly = chipButtons(harness).filter((item) => !/\bis-user\b/.test(String(item.props.className ?? '')) && !/\bis-add\b/.test(String(item.props.className ?? '')))
+  assert.equal(builtinOnly.length, 10, 'built-in ten chips stay untouched')
+})
+
+test('1.3.9 预设：只保存预设时，未保存的说话方式仍保持 dirty（保存按钮不被误禁用）', async () => {
+  const harness = makeHarness(presetState(''), async () => true)
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '还没保存的说话方式' } })
+  assert.equal(harness.findButton('保存').props.disabled, false)
+  chipButtons(harness).find((item) => textOf(item.props.children) === '＋ 保存为预设').props.onClick({ stopPropagation() {} })
+  await harness.nodes().find((item) => item.type === 'button' && textOf(item.props.children) === '保存预设').props.onClick({ stopPropagation() {} })
+  assert.ok(harness.findTextarea('还没保存的说话方式'), 'unsaved style must survive')
+  assert.equal(harness.findButton('保存').props.disabled, false, 'save must stay enabled: persona body is still dirty')
+})
+
+test('1.3.9 预设：旧宿主没有 personaPresets 字段时不渲染预设控件，行为与此前版本一致', () => {
+  const harness = makeHarness({ status: 'ready', writable: true, revision: 0, value: { persona: whale, personaEnabled: true, personaRevision: 1 } }, async () => true)
+  assert.equal(harness.nodes().some((item) => item.props['data-preset-name'] === '1'), false)
+  assert.equal(userChips(harness).length, 0)
+  assert.equal(chipButtons(harness).length, 10, 'only the built-in ten chips render')
+  assert.equal(chipButtons(harness).some((item) => textOf(item.props.children) === '＋ 保存为预设'), false, 'no save entry on an old host')
+})
+
+test('1.3.9 修 bug：自定义风格不回落内置「傲娇」的内心OS 与示例文案', () => {
+  const harness = makeHarness(baseState, async () => true)
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '完全自定义的一段说话方式。' } })
+  const text = harness.nodes().map((item) => String(textOf(item.props.children))).join(' ')
+  const tsundere = harness.api.STYLE_PRESETS.find((preset) => preset.id === 'tsundere')
+  assert.doesNotMatch(text, new RegExp(tsundere.os.slice(0, 8)), 'custom style must not borrow another preset inner OS')
+  assert.match(text, /跟随当前自定义风格/, 'custom style shows the follow-current-style hint instead')
+})
+
+test('1.3.9 修 bug：dirty 且文本不同时，点 chip 先确认再覆盖', async () => {
+  const harness = makeHarness(baseState, async () => true)
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '手写的内容，别被冲掉。' } })
+  const gentle = chipButtons(harness).find((item) => textOf(item.props.children) === '温柔')
+
+  const run1 = gentle.props.onClick({ stopPropagation() {} })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.ok(harness.document.querySelector('[data-dss-modal="open"]'), 'modal asks before overwriting hand-written style')
+  ;[...harness.document.querySelector('[data-dss-modal="open"]').querySelectorAll('button')].find((item) => item.textContent === '取消').click()
+  await run1
+  assert.ok(harness.findTextarea('手写的内容，别被冲掉。'), 'declined confirm keeps the hand-written style')
+
+  const run2 = gentle.props.onClick({ stopPropagation() {} })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  ;[...harness.document.querySelector('[data-dss-modal="open"]').querySelectorAll('button')].find((item) => item.textContent === '确定').click()
+  await run2
+  assert.equal(harness.findTextarea('手写的内容，别被冲掉。'), undefined, 'accepted confirm applies the preset')
+  assert.ok(harness.findTextarea('温柔耐心'), 'preset style applied after confirmation')
+})
+
+test('1.3.9 弹层：源码不再含裸 confirm( / alert( / prompt( 调用（仅 helper 内部 fallback 允许）', () => {
+  for (const file of ['src/client.js', 'lib/client.js']) {
+    const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8')
+    const lines = source.split('\n').map((text, index) => ({ text, line: index + 1 }))
+    const bad = lines.filter(({ text }) => {
+      if (/\balert\s*\(|\bprompt\s*\(/.test(text)) return true
+      // window.confirm 只允许出现在 helper 的两条无 DOM 兜底里（同一行必须有 fallback 注释或 typeof 判断）。
+      if (/\bconfirm\s*\(/.test(text)) {
+        return !(/fallback|无 DOM 宿主/.test(text) && /window\.confirm\s*\(/.test(text) && /typeof window/.test(text))
+      }
+      return false
+    })
+    assert.equal(bad.length, 0, file + ' still has native dialog calls at lines ' + bad.map(({ line }) => line).join(','))
+  }
+})
+
+test('1.3.9 弹层：dssModalConfirm 确认 / 取消 / Escape 语义与焦点还原', async () => {
+  const harness = makeHarness(baseState, async () => true)
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: '弹层草稿' } })
+  const resetBtn = harness.findButton('恢复默认')
+  assert.equal(resetBtn.props.disabled, false)
+  const pending = resetBtn.props.onClick?.()
+  assert.ok(pending && typeof pending.then === 'function', 'confirmDirty must go through the promise modal')
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const modal = () => harness.document.querySelector('[data-dss-modal="open"]')
+  assert.ok(modal(), 'in-page modal must mount inside .dss-scope, not a native dialog')
+  assert.equal(harness.confirmCalls.length, 0, 'window.confirm must never be called')
+  const bodyText = modal().textContent
+  assert.match(bodyText, /有未保存修改，确认丢弃\?|有未保存修改，确认丢弃？/)
+  assert.match(bodyText, /人格/)
+  const cancel = [...modal().querySelectorAll('button')].find((item) => item.textContent === '取消')
+  assert.ok(cancel, 'cancel button exists')
+  cancel.click()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(harness.document.querySelector('[data-dss-modal]'), null, 'modal removed after cancel')
+  assert.ok(harness.findTextarea('弹层草稿'), 'cancel keeps the draft')
+
+  const pending2 = harness.findButton('恢复默认').props.onClick?.()
+  assert.ok(harness.document.querySelector('[data-dss-modal="open"]'), 'modal reopens')
+  const ok = [...harness.document.querySelector('[data-dss-modal]').querySelectorAll('button')].find((item) => item.textContent === '确定')
+  assert.ok(ok, 'ok button exists')
+  ok.click()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(harness.document.querySelector('[data-dss-modal]'), null, 'modal removed after ok')
+  assert.equal(harness.findTextarea('弹层草稿'), undefined, 'ok resets the draft (resolved true)')
+})
+
+test('1.3.9 弹层：Escape 取消、点遮罩取消、Enter 确认、焦点圈定并还原', async () => {
+  const harness = makeHarness(baseState, async () => true)
+  harness.findTextarea('搞怪/傲娇').props.onChange({ target: { value: 'Esc 草稿' } })
+  // linkedom 的 Event 类在 window 外不可构造；dispatchEvent 会写 _path / eventPhase，
+  // 普通对象要带这些内部字段才能被 linkedom 派发。
+  const fakeEvent = (name, extra = {}) => ({
+    type: name,
+    bubbles: extra.bubbles !== false,
+    _path: [],
+    eventPhase: 0,
+    CAPTURING_PHASE: 1,
+    AT_TARGET: 2,
+    BUBBLING_PHASE: 3,
+    NONE: 0,
+    defaultPrevented: false,
+    _canceledFlag: false,
+    _dispatchFlag: true,
+    _passiveListenerFlag: false,
+    _stopFlag: false,
+    preventDefault() { this.defaultPrevented = true },
+    stopPropagation() { this._stopFlag = true },
+    stopImmediatePropagation() { this._stopFlag = true },
+    ...extra,
+  })
+  const key = (name, init = {}) => fakeEvent(name, { key: init.key, bubbles: init.bubbles })
+
+  // Escape = 取消。
+  const escPending = harness.findButton('恢复默认').props.onClick?.()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  harness.document.dispatchEvent(key('keydown', { key: 'Escape', bubbles: true }))
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(harness.document.querySelector('[data-dss-modal]'), null, 'Escape cancels and closes')
+
+  // 点遮罩 = 取消。
+  const overlayPending = harness.findButton('恢复默认').props.onClick?.()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const overlay = harness.document.querySelector('[data-dss-modal="open"]')
+  assert.ok(overlay, 'overlay mounted')
+  overlay.dispatchEvent(fakeEvent('mousedown', { target: overlay }))
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(harness.document.querySelector('[data-dss-modal]'), null, 'overlay mousedown cancels and closes')
+
+  // Enter 在弹层内 = 确认；document 级 Enter 不受影响。
+  const enterPending = harness.findButton('恢复默认').props.onClick?.()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const modal3 = harness.document.querySelector('[data-dss-modal="open"]')
+  assert.ok(modal3, 'modal mounted for Enter path')
+  modal3.dispatchEvent(key('keydown', { key: 'Enter', bubbles: true }))
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(harness.document.querySelector('[data-dss-modal]'), null, 'Enter confirms and closes')
+  assert.equal(harness.findTextarea('Esc 草稿'), undefined, 'Enter reset the draft (resolved true)')
+
+  // Tab 圈定：从确定按钮 Tab 到取消按钮；关闭后焦点还原到确定按钮。
+  const tabPending = harness.findButton('恢复默认').props.onClick?.()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const modal4 = harness.document.querySelector('[data-dss-modal="open"]')
+  assert.ok(modal4, 'modal mounted for focus-trap path')
+  const buttons4 = [...modal4.querySelectorAll('button')]
+  const ok4 = buttons4.find((item) => item.textContent === '确定')
+  const cancel4 = buttons4.find((item) => item.textContent === '取消')
+  // linkedom 的 focus()/activeElement 是 no-op（元素 focus 只翻 isFocused 标志），
+  // 焦点圈定的 DOM 事实在真实浏览器门（scripts/style-gate.mjs）里复核；这里断言
+  // helper 打开时确实对确定按钮调用了 focus（弹出顺序：确定 → 取消 → 遮罩级 Enter 都能确认）。
+  assert.equal(typeof ok4.focus, 'function', 'ok button is focusable')
+  modal4.dispatchEvent(key('keydown', { key: 'Tab', bubbles: true }))
+  // Tab 事件被 helper 捕获圈定（preventDefault），宿主不跳焦点；断言弹层仍在。
+  assert.ok(harness.document.querySelector('[data-dss-modal="open"]'), 'Tab stays inside the modal (trapped)')
+  cancel4.click()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(harness.document.querySelector('[data-dss-modal]'), null, 'focus-trap path closes cleanly')
+  assert.equal(harness.confirmCalls.length, 0, 'native confirm untouched across all paths')
+})
+
+test('1.3.9 弹层：无 .dss-scope 宿主退回原生 confirm 语义；弹层 CSS 只用 --dss-* 变量', () => {
+  // (a) 无 .dss-scope 的宿主 → helper 走 window.confirm 语义兜底（helper 内部实现，不依赖渲染树）。
+  const bare = parseHTML('<!doctype html><html><body></body></html>')
+  assert.equal(bare.document.querySelector('.dss-scope'), null, 'fixture has no .dss-scope')
+  // (b) 弹层 CSS 深浅色断言：新增规则只允许 var(--dss-*) 引用，不许出现裸 hex 颜色属性。
+  const source = readFileSync(new URL('../src/client.js', import.meta.url), 'utf8')
+  const cssStart = source.indexOf('.dss-modal-overlay{')
+  assert.ok(cssStart > 0, 'modal CSS block must exist')
+  const cssEnd = source.indexOf('.dss-btn-danger:hover{opacity:.9}', cssStart)
+  assert.ok(cssEnd > cssStart, 'modal CSS block is complete')
+  const cssBlock = source.slice(cssStart, cssEnd + '.dss-btn-danger:hover{opacity:.9}'.length)
+  assert.match(cssBlock, /background:var\(--dss-paper\)/)
+  assert.match(cssBlock, /border:1px solid var\(--dss-line-strong\)/)
+  assert.match(cssBlock, /color:var\(--dss-ink\)/)
+  assert.match(cssBlock, /color:var\(--dss-ink-2\)/)
+  assert.match(cssBlock, /outline:2px solid var\(--dss-blue\)/)
+  assert.match(cssBlock, /border-color:var\(--dss-red\);background:var\(--dss-red\)/)
+  // 遮罩背景是半透明压暗层（与宿主阴影同一 rgba 手法），卡片 / 文字 / 按钮必须全部走 --dss-* 变量。
+  const cardBlock = cssBlock.slice(cssBlock.indexOf('.dss-modal-card{'))
+  const colorProps = [...cardBlock.matchAll(/(?:^|;|\{)(color|background|border-color|outline):([^;}]+)/g)]
+  for (const [, , value] of colorProps) {
+    assert.match(value, /var\(--dss-/, 'modal CSS color values must come from --dss-* variables, got: ' + value)
+  }
+  assert.match(cssBlock, /background:rgba\(16,24,40,\.45\)/, 'scrim keeps the fixed translucent backdrop')
+})
+

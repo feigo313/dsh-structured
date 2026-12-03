@@ -107,7 +107,8 @@ pnpm add $tgz
 
 - 1.2.0 起设置页只有一个页面，「人格」分区取代旧版第二个 tab：档案行（头像 / 名称 / 签名）+ 风格预设 + 昵称 / 自称 / 说话方式 + 内心OS 开关 + 身份头子开关；开场 / 收尾输入已移除，样式预览与结论卡预览同页。**没有 JSON 编辑入口**（内部仍是 tone@1 canonical JSON）。昵称（userName）是「模型怎么称呼你」，自称（selfName）是「模型怎么称呼自己」；性格只写说话倾向，不写任务规则。**1.0 起默认开启，显式关闭保持关闭**。
 - 档案行：头像 88px 可点击上传（png / jpeg / webp，前端居中裁方并压到 128px JPEG dataURL）、名称、个性签名；名称 / 签名实时绑定预览身份行。
-- 存储为 profile Config：`personaEnabled` + `personaHeadEnabled` + `personaInnerOsEnabled` + `persona:string` + `personaRevision:number` + `personaName` + `personaSignature` + `personaAvatar`；不读 `persona.md`，不引入文件路径。保存时一次批量写这些字段（旧宿主走顺序写 + 写后读回 + 补偿回滚）；保存后全局生效（新消息使用），不需要每次重启；**安装/升级 1.0 后完整重启 Desktop 一次**。
+- **自定义预设（1.3.9）**：手写「说话方式」之后，点 chips 行尾的「＋ 保存为预设」，命名即可存成一条用户预设；用户预设排在内置 10 条之后、用虚线边框区分，点一下就把 style 灌回输入框并高亮，每条带一个 × 可删除（二次确认）。上限 20 条，单条 ≤1200 字；与内置或已有预设完全相同的文本、以及空文本都会被拒绝。预设跟 profile 走，**全局生效**，不存 localStorage；刷新或换会话后靠 style 全等匹配自动高亮，不会回落「自定义」。内置 10 条不可删、不可改名。
+- 存储为 profile Config：`personaEnabled` + `personaHeadEnabled` + `personaInnerOsEnabled` + `persona:string` + `personaRevision:number` + `personaName` + `personaSignature` + `personaAvatar` + `personaPresets:string`；不读 `persona.md`，不引入文件路径。保存时一次批量写这些字段（旧宿主走顺序写 + 写后读回 + 补偿回滚）；保存后全局生效（新消息使用），不需要每次重启；**安装/升级 1.0 后完整重启 Desktop 一次**。
 - tone JSON 只有 `schema / prefix / style / suffix / skipIn / userName / selfName`；`schema` 必须是 `dsh-structured/tone@1`。作者/许可/来源/署名链不在 JSON，见 `NOTICE-WHALE` / `LICENSE-WHALE`。
 - 历史 tone 里若仍有 `prefix` / `suffix`，仍按原样渲染（1.2.0 设置页不再提供这两个输入）；性格只写语言风格（角色 / 语气 / 句式 / 称呼），`code / diff / error / short / table` 按 `skipIn` 跳过。结构 / 事实 / 安全永远优先。
 - 模板只保留默认「蓝色大肥鱼」+ 用户另存的模板；「切换人格」弹层支持行内删除，删空提示用「恢复默认」找回。模板存当前五字段 + 名称 + 签名 + 头像，不自动选中。
@@ -204,9 +205,10 @@ GenUI 联动              auto | on | off
     personaName: 蓝色大肥鱼
     personaSignature: 主人，再来一碗白米饭！！~
     personaAvatar: ''      # 空值使用内置鲸鱼头像；自定义值为 128px JPEG dataURL
+    personaPresets: ''     # 用户风格预设：紧凑 JSON [{id,label,style,os}]；空串 = 未保存（旧配置无需迁移）
 ```
 
-`theme`、`themeCustom`、`contentDepth`、`defaultEnabled`、`includeSubagents`、`genui`、`personaEnabled`、`personaHeadEnabled`、`personaInnerOsEnabled`、`persona`、`personaRevision`、`personaName`、`personaSignature`、`personaAvatar` 都是 `.volatile()` 配置：设置页与标准 bundle 表单都可编辑，写入走 active profile 的 Cordis patch，home patch / CLI overlay 优先。若快照的 `writable` 为 false，说明当前配置被上层覆盖，控件只读并提示。`visual` / `tailReminder` 仍保留字段兼容旧配置，但 1.2.0 固定开启、设置页不再提供开关。`/structured on|off` 只影响 `state.json` 里的按会话提示词开关。
+`theme`、`themeCustom`、`contentDepth`、`defaultEnabled`、`includeSubagents`、`genui`、`personaEnabled`、`personaHeadEnabled`、`personaInnerOsEnabled`、`persona`、`personaRevision`、`personaName`、`personaSignature`、`personaAvatar`、`personaPresets` 都是 `.volatile()` 配置：设置页与标准 bundle 表单都可编辑，写入走 active profile 的 Cordis patch，home patch / CLI overlay 优先。若快照的 `writable` 为 false，说明当前配置被上层覆盖，控件只读并提示。`visual` / `tailReminder` 仍保留字段兼容旧配置，但 1.2.0 固定开启、设置页不再提供开关。`/structured on|off` 只影响 `state.json` 里的按会话提示词开关。
 
 ## 验证注入生效
 
@@ -326,4 +328,4 @@ ACCEPTANCE.md                3 行验收记录
 
 ---
 
-**包版本：**本仓库当前发布 **1.3.8**（`package.json`）；上面的安装示例保留它们验证时的 `1.2.0`。
+**包版本：**本仓库当前发布 **1.3.9**（`package.json`）；上面的安装示例保留它们验证时的 `1.2.0`。

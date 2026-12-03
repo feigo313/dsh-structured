@@ -394,9 +394,12 @@ test('client：卡片字体与字号跟随宿主 ui-theme 变量', () => {
   assert.match(css, /--dss-code-size:var\(--dsh-code-font-size,12\.5px\)/)
   assert.match(css, /font-size:var\(--dss-text-size\)/)
   assert.match(css, /font:var\(--dss-code-size\)\/1\.7 var\(--dss-mono\)/)
-  // 组件皮肤里不再写死 px 字号（回退值在自定义属性里，不是 font-size 声明）
-  assert.doesNotMatch(css, /font-size:\d+(\.\d+)?px/)
-  assert.doesNotMatch(css, /font:[^;}]*\d+(\.\d+)?px\//)
+  // 1.3.9 内心OS 唯一例外：`.dss-persona-suffix` 有意用 13px 绝对字号（与原理论字号一致、不随宿主代码字号缩水；可读性由 --dss-ink 与分隔线承担）。
+  assert.match(css, /\.dss-scope \.dss-persona-suffix\{[^}]*font:13px\/1\.6 var\(--dss-mono\)/)
+  // 其余组件皮肤仍禁止写死 px 字号（挖掉 suffix 例外后检查；回退值在自定义属性里，不是 font-size 声明）
+  const cssWithoutSuffix = css.replace(/\.dss-scope \.dss-persona-suffix\{[^}]*\}/g, '')
+  assert.doesNotMatch(cssWithoutSuffix, /font-size:\d+(\.\d+)?px/)
+  assert.doesNotMatch(cssWithoutSuffix, /font:[^;}]*\d+(\.\d+)?px\//)
 })
 
 test('client：代码块 banner 不吸顶、标签不重复、fenceSeat 不吞卡片间距', () => {

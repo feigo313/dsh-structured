@@ -383,6 +383,7 @@ export const Config = Schema.object({
   personaName: k(Schema.string().default(DEFAULT_PERSONA_NAME).description('语气风格 / 显示名: 档案行与预览身份行')),
   personaSignature: k(Schema.string().default(DEFAULT_PERSONA_SIGNATURE).description('语气风格 / 个性签名: 档案行与预览身份行')),
   personaAvatar: k(Schema.string().default(DEFAULT_PERSONA_AVATAR).description('语气风格 / 头像 dataURL: 前端裁压到 128px JPEG，空值使用内置鲸鱼头像')),
+  personaPresets: k(Schema.string().default('').description('风格预设 / 用户预设: 用户自建说话风格预设的紧凑 JSON 数组 [{id,label,style,os}]，空串 = 未保存任何预设（旧配置无需迁移）')),
 })
 
 /**
