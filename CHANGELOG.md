@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.10 — 2026-12-05
+
+**English**
+
+- **No more ghost cards when `suggestions` / `risk` are missing**: the degrade path (`buildLenientPersona`) used to synthesize 「（本条回复未给出建议）」 and 「（本条回复未给出风险说明）」. It now passes the parsed values through, and the renderer — which already skips empty suggestions / risk — simply shows fewer cards. The matching placeholder-substitution branch in `renderPersonaError` is gone.
+- **`risk` is optional**: the content contract (`src/index.js:156`) and the per-turn tail reminder (`src/index.js:253`) now say 「有风险才写，没有就省略或写空串」. The strict validator treats a missing `risk` as an empty string (`src/client.js:2433-2436`), so a complete envelope without risk renders without a risk card and without degrading.
+- **`suggestions` accepts 0-5**: `[]` is a valid `normal` / `table` envelope and renders no suggestion card (`src/client.js:2433-2436`). A missing `suggestions` key still takes the fail-open degrade path (unchanged); that path now renders fewer cards instead of a fake one. The truncation-repair path keeps its lenient handling so a short envelope still renders.
+- **A missing block is no longer described as a legal exit**: `src/index.js:166` now says 「必须交块：缺块不是合法结果，只是渲染兜底」, and the tone anchor's 「缺块走 legacy，缺块不报错」 exemption is removed (`src/index.js:130`). Rendering stays fail-open — a missing envelope still degrades to plain layout, never an error card.
+- **No visual, persona-switch or config-schema change**; prompt text, optional-field validation and the degrade path only. `lib/` is rebuilt from `src/`.
+- **Regression**: 8 new real-`__test.decorate` tests (missing risk / missing suggestions / `[]` / `""` / both missing / full envelope / table missing suggestions / truncated envelope) in `test/persona-optional-fields.test.mjs`; **198/198 tests pass**. The new test ships in the tarball, so `npm pack` is now **65 files** (was 64).
+
+**中文**
+
+- **缺 `suggestions` / `risk` 不再补幽灵卡**：降级路径（`buildLenientPersona`）原先会合成「（本条回复未给出建议）」/「（本条回复未给出风险说明）」；现在直接透传解析结果，渲染器本来就跳过空的建议 / 风险，因此只少一张卡。`renderPersonaError` 里配套的占位符替换分支一并删除。
+- **`risk` 改为可选**：内容合同（`src/index.js:156`）与每轮尾部提醒（`src/index.js:253`）改成「有风险才写，没有就省略或写空串」。严格校验把缺 `risk` 当作空串（`src/client.js:2433-2436`），完整信封不写风险也照常出卡、不再降级。
+- **`suggestions` 允许 0-5 条**：`[]` 是合法的 `normal` / `table` 信封，只少建议卡（`src/client.js:2433-2436`）。缺 `suggestions` 键仍走原来的 fail-open 降级路径（行为未改），但该路径现在同样只少卡、不补假卡；截断补括号路径保留宽松处理，短信封照样出卡。
+- **缺块不再被描述成合法出口**：`src/index.js:166` 改为「必须交块：缺块不是合法结果，只是渲染兜底」，语气锚点里的「缺块走 legacy，缺块不报错」豁免删除（`src/index.js:130`）。渲染仍是 fail-open：没有信封就退普通排版，绝不改成错误卡。
+- **不改视觉、人格开关语义与配置 schema**；只动提示词、可选字段校验与降级路径。`lib/` 由 `src/` 重建。
+- **回归**：`test/persona-optional-fields.test.mjs` 新增 8 条真实 `__test.decorate` 测试（缺 risk / 缺 suggestions / `[]` / `""` / 两者都缺 / 完整信封 / table 缺 suggestions / 截断信封），**198/198 通过**。新测试文件随包，`npm pack` 由 64 文件变为 **65 文件**。
+
 ## 1.3.9 — 2026-12-03
 
 **English**

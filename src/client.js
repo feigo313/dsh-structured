@@ -2293,9 +2293,11 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       return out
     }
 
-    // lenient 只用在「JSON 本身要修」的抢救路径：模型把信封写短了（少一层 }、suggestions /
-    // risk 整段没写）时，宁可少一张卡也要把已有的内容渲染成卡，绝不让整条回复降级成普通文字。
-    // 正常路径仍按完整合同校验，流式半截不会被提前当成品渲染。
+    // suggestions 允许 0 条、risk 可选（缺键 / 空串 = 没有风险）；
+    // lenient 只用在「补闭合括号」的截断抢救路径：模型把信封写短了（少一层 }、suggestions /
+    // risk 整段没写）时，宁可少一张卡也要把已有的内容渲染成卡。其它修复候选仍要求 suggestions
+    // 字段存在，否则会把「根对象提前闭合」后尾随的建议 / 风险静默丢掉。
+    // 流式半截仍不会被提前当成品渲染。
     // rows 漏键的修复常带出「短行」（某行少写一个单元格）：补空串即可，
     // 不删任何内容；若某行比表头还长则放弃修复（截断会丢信息，宁可降级）。
     const padShortTableRows = (value) => {
@@ -2423,15 +2425,15 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         if (explanationFields.length === 0) return { ok: false, error: 'explanation 至少需要 analogy 或 example' }
         if (!explanationFields.every((key) => personaText(explanation[key]))) return { ok: false, error: 'explanation.analogy / example 必须是非空字符串' }
       }
-      // suggestions / risk 缺失按「模型少写了一段」处理：宁可少一张卡，也不能让整条回复掉光
-      // （2026-11-16 实机：连续两条信封只写到 conclusion，整条回复降级成普通文字）。
+      // 缺字段 = 模型少写了一段 = 少一张卡，不补占位、不报错（1.3.10 起不再合成假卡）。
+      // suggestions 显式 [] 合法；缺键只在截断抢救（lenient）里当 0 条，避免其它候选丢尾随内容。
       const suggestions = raw.suggestions === undefined && lenient ? [] : raw.suggestions
       const suggestionsOk = Array.isArray(suggestions)
-        && (lenient ? suggestions.length <= 5 : suggestions.length >= 1 && suggestions.length <= 5)
+        && suggestions.length <= 5
         && suggestions.every(personaText)
-      if (!suggestionsOk) return { ok: false, error: 'suggestions 必须是 1-5 条非空字符串' }
-      const risk = raw.risk === undefined && lenient ? '' : raw.risk
-      if (risk !== '' && !personaText(risk)) return { ok: false, error: 'risk 必须是字符串' }
+      if (!suggestionsOk) return { ok: false, error: 'suggestions 必须是 0-5 条非空字符串' }
+      const risk = raw.risk === undefined ? '' : raw.risk
+      if (risk !== '' && !personaText(risk)) return { ok: false, error: 'risk 必须是空串或一句话' }
       const content = {
         kind: raw.kind,
         conclusion: {
@@ -3401,8 +3403,9 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
           kind: table ? 'table' : 'normal',
           conclusion: { lead, ...(points.length ? { points } : (body ? { body } : {})) },
           ...(analogy || example ? { explanation: { ...(analogy ? { analogy } : {}), ...(example ? { example } : {}) } } : {}),
-          suggestions: suggestions.length ? suggestions : ['（本条回复未给出建议）'],
-          risk: risk || '（本条回复未给出风险说明）',
+          // 缺字段就少一张卡：不合成「（本条回复未给出…）」占位内容（与 3200 行同一口径）。
+          suggestions,
+          risk,
           // 宽松还原同样保留合法 innerOs（≤30 字），与身份头开关无关。
           ...(rawInnerOs && rawInnerOs.length <= 30 ? { innerOs: rawInnerOs } : {}),
           ...(table ? { table } : {}),
@@ -3472,13 +3475,11 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         const lenient = buildLenientPersona(raw)
         if (lenient && lenient.content && lenient.content.conclusion.lead) {
           const base = lenient.content
-          const placeholder = (value) => typeof value === 'string' && value.startsWith('（本条回复未给出')
           const lead = base.conclusion.lead || salvaged?.lead || ''
           const body = base.conclusion.body || salvaged?.body || ''
-          const risk = placeholder(base.risk) ? (salvaged?.risk || base.risk) : base.risk
-          const suggestions = placeholder(base.suggestions[0])
-            ? (salvaged?.suggestions?.length ? salvaged.suggestions : base.suggestions)
-            : base.suggestions
+          // 缺字段就留空（渲染器跳过空卡）；salvaged 只在正则确实抢救到内容时补位。
+          const risk = base.risk || salvaged?.risk || ''
+          const suggestions = base.suggestions.length ? base.suggestions : (salvaged?.suggestions ?? [])
           const points = Array.isArray(base.conclusion.points) ? base.conclusion.points : []
           contents.push({
             ...base,
@@ -3714,8 +3715,8 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
             if (candidateValidation.ok) { repaired = candidateParsed; repairedContent = candidateValidation.content; break }
           } catch {}
         }
-        // 只有「补齐闭合括号」这一种修复允许缺字段（信封写短了）：其它畸形形状仍走抢救降级，
-        // 否则会把本来能救回三张卡的 payload 判成两卡。
+        // 「补闭合括号」允许缺字段（信封写短了）：截断候选缺少 suggestions 时按 0 条渲染，
+        // 但其它畸形形状仍走抢救降级，避免把本可救回的建议 / 风险判丢。
         if (!repaired && truncated) {
           try {
             const candidateParsed = normalizePersonaObject(JSON.parse(truncated))

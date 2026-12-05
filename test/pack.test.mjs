@@ -19,14 +19,14 @@ test('pack：鲸鱼娘 JSON/许可/署名随包，1.0 草稿不随包', () => {
   assert.equal(files.includes('test/fixtures/persona-gate/no-persona.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/persona-append.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/style-override.md'), false, 'pack should exclude old gate fixture')
-  assert.equal(files.length, 64, 'pack file count must match 1.3.0 (README.zh + I18N + ACCEPTANCE-1.2.2)')
+  assert.equal(files.length, 65, 'pack file count must match 1.3.10 (new persona-optional-fields regression test)')
   // 体积断言带 16 KB 容差：tar 条目的平台元数据（权限位等）让同一内容在
   // Linux CI 与本地 Windows 上相差 ~137 B，精确字节断言跨平台不稳定。
-  // 本地基线为 2026-12-03 1.3.9（用户自建风格预设 personaPresets + 原生确认框改 DSH 风格内联弹层：
-  // src/client.js 两轮新增约 21KB + 回归测试）后的 pack；
-  // 1.3.9 前半为 1,908,598 / 2,995,695；1.3.8 为 1,895,050 / 2,938,343；1.3.7 为 1,893,853 / 2,935,689；1.3.6 为 1,888,259 / 2,917,135；CI 以容差校验。
-  const PINNED_SIZE = 1915955
-  const PINNED_UNPACKED = 3021326
+  // 本地基线为 2026-12-05 1.3.10（suggestions 0-5 / risk 可选、幽灵占位卡修复 + 8 条回归测试；
+  // 新测试文件随包，文件数 64 → 65）：最终 1.3.10 为 1,920,170 / 3,035,383（含 CHANGELOG）；
+  // 1.3.9 为 1,915,955 / 3,021,326；1.3.8 为 1,895,050 / 2,938,343；CI 以容差校验。
+  const PINNED_SIZE = 1920170
+  const PINNED_UNPACKED = 3035383
   const TOLERANCE = 16384
   assert.ok(
     Math.abs(parsed[0].size - PINNED_SIZE) <= TOLERANCE,

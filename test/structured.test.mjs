@@ -149,29 +149,34 @@ test('内置规则覆盖首句结论、组件、清晰度三件事', () => {
   assert.match(GENUI_ROUTING_TEXT, /以本节为准/)
 })
 
-test('PersonaMode 合同上限：suggestions 1-5、table.rows 1-20、缺块 legacy', () => {
+test('PersonaMode 合同上限：suggestions 0-5、risk 可选、table.rows 1-20、缺块不合法', () => {
   assert.match(PERSONA_MODE_RULES, /`conclusion.points` 为 1-4 条/)
   assert.match(PERSONA_MODE_RULES, /插件不做字数校验/)
   assert.match(PERSONA_MODE_RULES, /解释 \/ 诊断 \/ 复盘 \/ 汇报用 normal/)
   assert.match(PERSONA_MODE_RULES, /A\/B\/C/)
   assert.match(PERSONA_MODE_RULES, /表行用小写 a\/b\/c/)
   assert.match(PERSONA_MODE_RULES, /Aa1/)
-  assert.match(PERSONA_MODE_RULES, /`suggestions` 为 1-5 条/)
+  assert.match(PERSONA_MODE_RULES, /`suggestions` 为 0-5 条/)
+  assert.match(PERSONA_MODE_RULES, /`risk` 可选/)
   assert.match(PERSONA_MODE_RULES, /`explanation`/)
   assert.match(PERSONA_MODE_RULES, /analogy/)
   assert.match(PERSONA_MODE_RULES, /example/)
   assert.match(PERSONA_MODE_RULES, /讲解/)
   assert.match(PERSONA_MODE_RULES, /不参与 A\/B\/C、a\/b\/c 编号/)
   assert.match(PERSONA_MODE_RULES, /`rows` 1-20 行/)
-  assert.match(PERSONA_MODE_RULES, /缺块会降级成普通排版/)
+  assert.match(PERSONA_MODE_RULES, /必须交块：缺块不是合法结果/)
   assert.match(PERSONA_MODE_RULES, /任何回复都必须是信封/)
   // roadmap C：模型长会话里会拿 dsh-ui 当主卡，合同必须写死「不得替代三卡」。
   assert.match(PERSONA_MODE_RULES, /dsh-ui 只能旁挂在卡片之外/)
   assert.match(PERSONA_MODE_RULES, /不得替代结论、建议、风险三卡/)
   assert.match(PERSONA_MODE_RULES, /建议/)
   assert.doesNotMatch(PERSONA_MODE_RULES, /下一步/)
-  assert.match(TONE_ANCHOR, /缺块走 legacy/)
-  assert.match(TONE_ANCHOR, /缺块不报错/)
+  assert.doesNotMatch(TONE_ANCHOR, /缺块走 legacy/)
+  assert.doesNotMatch(TONE_ANCHOR, /缺块不报错/)
+  assert.match(TONE_ANCHOR, /必须交 persona 块/)
+  assert.match(PERSONA_REMINDER_TEXT, /suggestions 0-5 条/)
+  assert.match(PERSONA_REMINDER_TEXT, /risk 可选/)
+  assert.match(PERSONA_REMINDER_TEXT, /省略信封不是合法结果/)
 })
 
 test('PersonaMode 输出深度：三档逐字稿、默认普通、非法值回落', () => {
@@ -308,7 +313,7 @@ test('1.2.0 内容合同：人格关闭仍注入 normal/table/short 与结论/�
     assert.match(body, /explanation/)
     assert.match(body, /analogy/)
     assert.match(body, /suggestions/)
-    assert.match(body, /1-5 条/)
+    assert.match(body, /0-5 条/)
     assert.match(body, /输出深度：普通/)
     // 普通 markdown 结构规则（旧通用 section）不再重复注入。
     assert.equal(sections.find((section) => section.name === SECTION_NAME).text(mainContext('session-a')), '')
