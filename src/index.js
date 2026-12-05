@@ -264,16 +264,25 @@ const sanitizeToneText = (value) => String(value)
  * 1.2.1 尾部风格硬提醒：风格段 order=10250 不是最后一段，模型优先跟随尾部提醒，
  * 导致「有卡无风格」。这里把风格原文与最少执行量拼成末段，由尾部提醒 section 追加。
  * 只接受已解析的 tone.style；非字符串 / 空串返回 ''（fail-open，不追加）。
+ *
+ * 1.3.11：同一会话里改了【自称】/【对用户称呼】后，系统提示虽已热更新，但对话历史里的
+ * 旧称号会被模型自我强化并继续沿用。末段开头加一条硬锚定：称呼只由本轮 tone 决定，
+ * 历史消息里的旧自称 / 旧称呼不构成先例、一律作废。
  * @param {unknown} style 已通过 parsePersona 的 tone.style
  * @param {boolean} [innerOs] personaInnerOsEnabled 为真时要求 normal / table 带 innerOs
+ * @param {unknown} [selfName] 已通过 parsePersona 的 tone.selfName；空 / 非字符串回退「（未设置）」
+ * @param {unknown} [userName] 已通过 parsePersona 的 tone.userName；空 / 非字符串回退「Boss」
  * @returns {string}
  */
-export function personaTailReminder(style, innerOs = false) {
+export function personaTailReminder(style, innerOs = false, selfName = '', userName = '') {
   if (typeof style !== 'string') return ''
   const safeStyle = sanitizeToneText(style).trim()
   if (safeStyle === '') return ''
+  const safeSelfName = typeof selfName === 'string' ? sanitizeToneText(selfName).trim() : ''
+  const safeUserName = typeof userName === 'string' ? sanitizeToneText(userName).trim() : ''
   const lines = [
     '【本轮风格（硬提醒）】',
+    '- 本轮自称一律用「' + (safeSelfName || '（未设置）') + '」，对用户称呼一律用「' + (safeUserName || 'Boss') + '」；历史消息里出现过的旧自称/旧称呼一律作废，不得沿用。',
     '- 正文（结论 / 要点 / 建议）必须至少两处自然体现下面的风格；表格单元格、代码 / diff / 报错保持中性。',
   ]
   if (innerOs === true) {
@@ -316,10 +325,13 @@ export function compilePersona(raw) {
   if (!parsed.ok) return parsed
   const doc = parsed.doc
   const skipIn = doc.skipIn ?? TONE_SKIP_DEFAULT
+  // 1.3.11：缺字段 / 非字符串与尾部锚点共用同一套默认值，身份头不再出现 undefined。
+  const userName = typeof doc.userName === 'string' ? sanitizeToneText(doc.userName).trim() : ''
+  const selfName = typeof doc.selfName === 'string' ? sanitizeToneText(doc.selfName).trim() : ''
   const lines = [
     '【开头前缀】' + (sanitizeToneText(doc.prefix) || '（无）'),
-    '【对用户称呼】' + (sanitizeToneText(doc.userName) || 'Boss'),
-    '【自称】' + (sanitizeToneText(doc.selfName) || '（未设置）'),
+    '【对用户称呼】' + (userName || 'Boss'),
+    '【自称】' + (selfName || '（未设置）'),
     '【中间风格】' + sanitizeToneText(doc.style),
     '【结尾后缀】' + (sanitizeToneText(doc.suffix) || '（无）'),
     '【跳过场景】' + skipIn.join(' / '),
@@ -873,7 +885,7 @@ export function apply(ctx, config = {}) {
       if (!pluginEnabledNow() || !personaEnabledNow() || !isRootSessionContext(context) || !enabledFor(context)) return ''
       const parsed = parsePersona(personaRawNow())
       if (!parsed.ok) return ''
-      return personaTailReminder(parsed.doc.style, personaInnerOsNow() === true)
+      return personaTailReminder(parsed.doc.style, personaInnerOsNow() === true, parsed.doc.selfName, parsed.doc.userName)
     } catch (error) {
       warn('尾部风格硬提醒求值失败，已跳过', error)
       return ''

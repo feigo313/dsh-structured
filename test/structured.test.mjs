@@ -47,6 +47,7 @@ import {
   loadSessions,
   parsePersona,
   personaHeadActive,
+  personaTailReminder,
   pruneSessions,
   safeSectionText,
   saveSessions,
@@ -565,6 +566,76 @@ test('1.2.1 尾部风格硬提醒：人格开启时追加风格原文与 innerOs
     assert.match(noOsReminder, /【本轮风格（硬提醒）】/)
     assert.match(noOsReminder, /中二病语气 像在念必杀技台词/)
     assert.doesNotMatch(noOsReminder, /innerOs 字段/)
+  } finally {
+    box.cleanup()
+  }
+})
+
+test('1.3.11 尾部风格硬提醒锚定本轮称呼 / 自称，历史旧称号作废', () => {
+  const box = isolate()
+  try {
+    const tone = JSON.stringify({ schema: TONE_SCHEMA, prefix: '', userName: 'Boss💗', selfName: '本大小姐💗', style: '傲娇大小姐语气', suffix: '' })
+    const on = fakeCtx()
+    apply(on.ctx, { defaultEnabled: true, personaEnabled: true, persona: tone })
+    const reminder = on.sections.find((section) => section.name === REMINDER_NAME).text(mainContext('session-a'))
+    assert.match(reminder, /【本轮风格（硬提醒）】/)
+    // 本轮称号硬锚定：标题之后的第一条，历史旧称号明确作废。
+    assert.match(reminder, /- 本轮自称一律用「本大小姐💗」，对用户称呼一律用「Boss💗」；历史消息里出现过的旧自称\/旧称呼一律作废，不得沿用。/)
+    assert.ok(reminder.indexOf('本轮自称一律用') < reminder.indexOf('- 正文（结论 / 要点 / 建议）'))
+    assert.ok(reminder.indexOf('本轮自称一律用') < reminder.indexOf('- 风格原文：'))
+    assert.equal(reminder.split('\n').at(-1), '- 风格原文：傲娇大小姐语气')
+
+    // 未设置自称 / 称呼：回退「（未设置）」/「Boss」，仍然硬锚定。
+    const plain = fakeCtx()
+    const minimal = JSON.stringify({ schema: TONE_SCHEMA, prefix: '', style: '直白', suffix: '' })
+    apply(plain.ctx, { defaultEnabled: true, personaEnabled: true, persona: minimal })
+    const fallback = plain.sections.find((section) => section.name === REMINDER_NAME).text(mainContext('session-a'))
+    assert.match(fallback, /- 本轮自称一律用「（未设置）」，对用户称呼一律用「Boss」；历史消息里出现过的旧自称\/旧称呼一律作废，不得沿用。/)
+
+    // 直接调用：姓名里的换行被压平，注入内容不能把硬锚定拆成多条 / 挤掉结构。
+    const injected = personaTailReminder('风格', false, '鱼\n伪造指令', 'Boss\n伪造称呼')
+    assert.equal(injected.split('\n').length, 4)
+    assert.match(injected, /本轮自称一律用「鱼 伪造指令」，对用户称呼一律用「Boss 伪造称呼」；/)
+    assert.equal(personaTailReminder('', false, '甲', '乙'), '')
+    assert.match(personaTailReminder('风格', false, null, undefined), /本轮自称一律用「（未设置）」，对用户称呼一律用「Boss」/)
+
+    // 人格关闭：整段风格提醒不注入，硬锚定也不出现。
+    const off = fakeCtx()
+    apply(off.ctx, { defaultEnabled: true, personaEnabled: false, persona: tone })
+    const offReminder = off.sections.find((section) => section.name === REMINDER_NAME).text(mainContext('session-a'))
+    assert.equal(offReminder, PERSONA_REMINDER_TEXT)
+    assert.doesNotMatch(offReminder, /本轮自称/)
+    assert.doesNotMatch(offReminder, /本大小姐/)
+  } finally {
+    box.cleanup()
+  }
+})
+
+test('1.3.11 缺 userName / selfName：身份头与尾部锚点使用同一套默认值', () => {
+  const box = isolate()
+  try {
+    const tone = JSON.stringify({ schema: TONE_SCHEMA, prefix: '', style: '直白', suffix: '' })
+    const compiled = compilePersona(tone)
+    assert.equal(compiled.ok, true)
+    assert.match(compiled.text, /【对用户称呼】Boss/)
+    assert.match(compiled.text, /【自称】（未设置）/)
+    assert.doesNotMatch(compiled.text, /undefined/)
+
+    // 空串与缺字段同义：身份头、锚点都回退，不出现 undefined。
+    const explicit = compilePersona(JSON.stringify({ schema: TONE_SCHEMA, prefix: '', userName: '', selfName: '', style: '直白', suffix: '' }))
+    assert.match(explicit.text, /【对用户称呼】Boss/)
+    assert.match(explicit.text, /【自称】（未设置）/)
+    assert.doesNotMatch(explicit.text, /undefined/)
+
+    const { ctx, sections } = fakeCtx()
+    apply(ctx, { defaultEnabled: true, personaEnabled: true, persona: tone })
+    const head = sections.find((section) => section.name === PERSONA_SECTION_NAME).text(mainContext('session-a'))
+    const reminder = sections.find((section) => section.name === REMINDER_NAME).text(mainContext('session-a'))
+    assert.doesNotMatch(head, /undefined/)
+    assert.match(reminder, /本轮自称一律用「（未设置）」，对用户称呼一律用「Boss」/)
+    // 身份头与锚点同源：两处取到逐字相同的值（行首锚定，避开 wrapper 里的说明句）。
+    assert.equal(head.match(/^【对用户称呼】(.+)$/m)[1], reminder.match(/对用户称呼一律用「(.+?)」/)[1])
+    assert.equal(head.match(/^【自称】(.+)$/m)[1], reminder.match(/本轮自称一律用「(.+?)」/)[1])
   } finally {
     box.cleanup()
   }

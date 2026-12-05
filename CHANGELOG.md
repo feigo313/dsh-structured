@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.11 — 2026-12-05
+
+**English**
+
+- **Renaming now sticks in existing conversations**: editing 【对用户称呼】/【自称】 on the persona page hot-updates the system prompt immediately (verified in session `231e379d` at 2026-12-05T07:23Z), yet replies kept using the old self-name. The cause is the conversation history itself — the old name fills every earlier turn and reinforces itself — not a stale config. The per-turn tail reminder (`personaTailReminder`, `src/index.js:277`) now opens with a hard anchor built from the current tone: 「本轮自称一律用「<selfName>」，对用户称呼一律用「<userName>」；历史消息里出现过的旧自称/旧称呼一律作废，不得沿用。」 It is the first bullet under 【本轮风格（硬提醒）】, the last section of the system prompt; the conversation history and the current user message still follow it.
+- **Defaults when unset**: an empty / missing `selfName` renders 「（未设置）」 and an empty / missing `userName` renders 「Boss」, matching `compilePersona` (`src/index.js:329-334`). Both names pass through `sanitizeToneText`, so embedded newlines are flattened to single spaces and cannot split the reminder into fake bullets. Non-string values do not reach these fallbacks: `parsePersona` rejects them and the whole persona section is not injected.
+- **The identity header now prints the same defaults as the anchor**: `compilePersona` passed `doc.userName` / `doc.selfName` straight into `sanitizeToneText`, so an omitted field rendered the literal string `undefined` in the identity header while the new anchor fell back to 「（未设置）」/「Boss」 — two different defaults in one prompt. Both now use the same `typeof === 'string'` check plus trim (`src/index.js:328-334`): missing fields fall back, pure whitespace trims to the same fallback, while empty strings already fell back through the `||` guard in 1.3.10 and are unchanged. The header and anchor values match character for character. Non-string values are rejected by `parsePersona`, so the whole persona section is not injected.
+- **Injection boundary unchanged**: the anchor is appended only when the plugin, persona and this session are all on and the context is a root session (`personaTailReminderNow`, `src/index.js:883-893`); persona off / invalid tone / subagent / session off still append nothing.
+- **History is never rewritten**: no renderer, identity-header or message-text change; old replies stay byte-identical. The reminder only tells the model which names are current for this turn.
+- **Regression**: two new tests in `test/structured.test.mjs` (named anchor with current names / defaults when unset / newline flattening / empty style / persona off; and missing-or-empty `userName` / `selfName` keeping the identity header and the anchor on identical defaults without `undefined`) — **200/200 tests pass**. `lib/` is rebuilt from `src/`.
+
+**中文**
+
+- **改称呼在老会话里直接生效**：在人格页改【对用户称呼】/【自称】，系统提示已经即时热更新（session `231e379d`，2026-12-05T07:23Z 实测），但模型后续回复仍沿用旧自称。原因是对话历史本身——旧称号在之前每一轮里反复出现、自我强化——而不是配置没同步。每轮尾部提醒（`personaTailReminder`，`src/index.js:277`）现在第一条就是按本轮 tone 生成的硬锚定：「本轮自称一律用「<selfName>」，对用户称呼一律用「<userName>」；历史消息里出现过的旧自称/旧称呼一律作废，不得沿用。」它位于【本轮风格（硬提醒）】标题之后的第一条，也是 system prompt 的最后一段；对话历史与当前 user 消息仍排在其后。
+- **未设置时的默认值**：`selfName` 空 / 缺失渲染「（未设置）」，`userName` 空 / 缺失渲染「Boss」，与 `compilePersona`（`src/index.js:329-334`）一致。两个名字都过 `sanitizeToneText`：内嵌换行被压成单个空格，无法把提醒拆成伪造的多条；非字符串值不会走到这些回退：由 `parsePersona` 拒绝，整段 persona 不注入。
+- **身份头与锚点改为同一套默认值**：`compilePersona` 原先把 `doc.userName` / `doc.selfName` 直接塞进 `sanitizeToneText`，缺字段时身份头会打印字面量 `undefined`，而新锚点回退「（未设置）」/「Boss」——同一轮 prompt 里两套默认值。现在两处共用 `typeof === 'string'` 判断 + trim（`src/index.js:328-334`）：缺字段回退、纯空白 trim 后回退；空串 1.3.10 已靠 `||` 回退、行为不变。身份头与锚点逐字一致；非字符串由 `parsePersona` 拒绝，整段 persona 不注入。
+- **注入边界不变**：只有插件 / 人格 / 本会话都开启且上下文是根会话时才追加（`personaTailReminderNow`，`src/index.js:883-893`）；人格关闭 / tone 非法 / 子代理 / 本会话关闭一律不追加。
+- **不改写历史**：不碰渲染层、身份头与消息文本，旧回复保持原样；提醒只声明本轮哪些称呼有效。
+- **回归**：`test/structured.test.mjs` 新增 2 条测试（带当前姓名的锚定文案 / 未设置默认值 / 换行压平 / 空风格 / 人格关闭；缺省或空串 `userName`/`selfName` 时身份头与锚点默认值逐字一致、不出现 `undefined`），**200/200 通过**；`lib/` 由 `src/` 重建。
+
 ## 1.3.10 — 2026-12-05
 
 **English**
