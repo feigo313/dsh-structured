@@ -989,3 +989,10 @@
 - **本地未推 commit 状态（本轮日志提交前）**：HEAD `7849ea2` = 远端 main `7849ea2`，**实际 ahead 0 / behind 0**，工作区干净；无本地独有提交。`refs/remotes/origin/main` 停 `6c669fb` 是 fetch 未刷新造成的观测伪差，不是未推提交。本轮仅追加本日志并本地 commit，提交后 ahead 1（日志 commit 未 push）；按 §9 需 Boss 明确同意 + consent token，本轮不自行推断授权。
 - **本轮动作**：只读抓取（issues / repo PR / CI / npm / Release / tag / 市场 PR 与上游 listing）+ 源码证据 OPS grep + npm↔Release 字节比对 + 追加本日志并本地 commit；**未**改 `src/` / `lib/` / 版本号，未回复或关闭 #4，未改市场 PR，未碰其它工作区。temp tarball 落在 `C:\Users\MYCAIGC\tmp\patrol-1206`，未污染仓库。
 - **下一步**：① 市场两个 PR 存在顺序冲突，建议先合 #21299（v1.3.11）并关闭 #21221（v1.3.10）作为被取代；或先合 #21221 再让 #21299 rebase —— 需 Boss 决定 / 市场维护者操作，本轮未动；② 本轮日志 commit 未 push，禁止自行推断授权；③ 三端 GitHub（main `7849ea2` + tag `v1.3.11` + Release v1.3.11）/ npm `1.3.11` 已齐平，市场 listing 仍停 v1.3.9，继续每日巡检；④ 1.3.11 为当前 latest，1.3.x 功能冻结、攒批计数 0，任何发版仍需 Boss 明确同意 + §12.0 门槛；⑤ DSML 残片属上游网关问题，本仓不修。
+
+## 2026-12-07 · 第 72 轮（每日巡检；无变化）
+
+- **DSH 版本检查（新规则首跑）**：npm `@deepseek-ai/dsh` dist-tags：latest/next `0.2.2-rc.5`、alpha `0.2.3-alpha.4`；无比 `dshReleases` 已登记更新的**正式版**，不触发适配。宿主已装版本本轮无法直读（`app.asar` 成员对独立 worker 不可读，ARCHIVE_MEMBER_UNSUPPORTED），最近一次实测为 0.2.2-rc.5，与 npm latest 一致。
+- **issue 水位**：open issue **0**、open repo PR **0**（与第 71 轮一致）。
+- **线上快照**：CI 最新 `47542820067` success（head `7849ea2`）；npm latest `1.3.11`；Release v1.3.11 资产 1,924,256 B（下载 **4**，第 71 轮为 2）；市场 PR #21299 仍 OPEN / MERGEABLE / CLEAN，上游 listing tarball 仍指 v1.3.9。
+- **本轮动作**：只读抓取 + 版本检查；与第 71 轮相比仅 Release 下载数 2→4 与 DSH alpha 信息，无新增项；追加本日志并本地 commit（不 push）。
