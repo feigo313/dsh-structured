@@ -290,8 +290,9 @@ window.__ModuleLoader__.load({
       'persona.selfNameHint': ['怎么称呼自己', "How the persona refers to itself"],
       'persona.emojiOutput': ['Emoji 表情输出', "Emoji output"],
       'persona.emojiToggle': ['开启', "Enable"],
-      'persona.emojiHint': ['聊天文字可用；代码 / 命令 / 路径 / 日志 / diff / 表格单元格保持中性；仅主 agent，子代理一律不用。', "Chat text only; code / commands / paths / logs / diffs / table cells stay neutral; lead only, never subagents."],
-      'persona.emojiUnsupported': ['服务端未提供该字段', "Field not provided by the server"],
+      'persona.emojiDesc': ['让你的智能体在对话中更生动地表达自己的情绪', "Let your agent express emotions more vividly in conversation"],
+      'persona.emojiNote': ['备注：开 = 每张卡与 innerOS 各带 1 个 emoji；关 = 全禁；表格 / 代码 / 路径 / 日志 / diff 不用；仅主 agent，子代理不用。', "Note: on = one emoji in every card and in innerOS; off = no emoji at all; none in tables / code / paths / logs / diffs; lead only, never subagents."],
+      'persona.emojiUnsupported': ['重载后生效', "Available after reload"],
       'persona.styleGroup': ['风格预设', "Style presets"],
       'persona.styleHint': ['风格 · 点击套用', "Style · click to apply"],
       'persona.presetHint1': ['预设同时套用下方「说话方式」与「内心OS」；风格只描述说话方式，不含深度。', "A preset fills both “Speaking style” and “Inner OS” below; style describes speaking only, not depth."],
@@ -1212,11 +1213,14 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 .dss-control .dss-textarea{padding-right:38px}
 .dss-control{position:relative}
 .dss-control .dss-input{padding-right:38px}
-.dss-field-row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,180px) auto;gap:12px;align-items:start}
-.dss-emoji-field{min-width:0;max-width:210px}
-.dss-emoji-field .dss-field-label{justify-content:flex-start}
-.dss-emoji-field .dss-hint{margin-top:4px;line-height:1.45}
-@media (max-width:720px){.dss-field-row{grid-template-columns:1fr 1fr}.dss-emoji-field{grid-column:1 / -1}}
+.dss-field-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.dss-field-row > .dss-field{flex:1 1 0;min-width:0}
+@media (max-width:720px){.dss-field-row > .dss-field{flex:1 1 100%}}
+.dss-emoji-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--dss-line)}
+.dss-emoji-copy{min-width:0}
+.dss-emoji-title{font-size:12px;font-weight:600;color:var(--dss-ink);margin-bottom:3px}
+.dss-emoji-row .dss-hint{display:block;max-width:520px;line-height:1.5}
+.dss-emoji-note{display:block;margin-top:10px;padding:8px 10px;border:1px solid var(--dss-line);border-radius:6px;background:var(--dss-paper-2);color:var(--dss-ink-3);font-size:11px;line-height:1.55}
 .dss-field-meta{display:flex;justify-content:flex-end;margin-top:4px;min-height:14px}
 .dss-counter{color:var(--dss-ink-3);font:10.5px/1.4 var(--dss-mono)}
 .dss-rules{margin:14px 0 0;color:var(--dss-ink-3);font-size:11.5px;line-height:1.65}
@@ -2402,7 +2406,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
     const validatePersonaContent = (raw, { lenient = false } = {}) => {
       if (!personaObject(raw)) return { ok: false, error: 'JSON 必须是对象' }
       if (raw.version !== 1) return { ok: false, error: 'version 必须为 1' }
-      const validateInnerOs = () => raw.innerOs === undefined || (personaText(raw.innerOs) && raw.innerOs.length <= 30)
+      const validateInnerOs = () => raw.innerOs === undefined || (personaText(raw.innerOs) && Array.from(raw.innerOs).length <= 30)
       if (!validateInnerOs()) return { ok: false, error: 'innerOs 必须是 ≤30 字的非空字符串' }
       if (raw.kind === 'short') {
         if (!strictKeys(raw, ['version', 'kind', 'text', 'innerOs'])) return { ok: false, error: 'short 含未定义字段' }
@@ -3334,7 +3338,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         }
       }
       if (!lead && !body && !risk && !shortText && !innerOs && suggestions.length === 0) return null
-      return { lead, body, risk, shortText, suggestions, innerOs: innerOs && innerOs.length <= 30 ? innerOs : '' }
+      return { lead, body, risk, shortText, suggestions, innerOs: innerOs && Array.from(innerOs).length <= 30 ? innerOs : '' }
     }
 
     // 宽松还原：JSON 语法能过、但字段不合合同时（例如 table 里写成 "状态" 而不是 rows），
@@ -4774,8 +4778,6 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
                 }),
               ],
             }),
-              ],
-            }),
             jsxs('div', {
               className: 'dss-field-row',
               children: [
@@ -4793,16 +4795,17 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
                     jsx('input', { id: 'dss-selfname', className: 'dss-input', value: doc.selfName ?? '', maxLength: 20, disabled: formLocked, onChange: (event) => updateTone('selfName', event.target.value) }),
                   ],
                 }),
-                jsxs('div', {
-                  className: 'dss-field dss-emoji-field',
-                  children: [
-                    jsx('div', { className: 'dss-field-label', children: jsx('label', { children: t('persona.emojiOutput') }) }),
-                    emojiSupported
-                      ? jsx(ui.Switch, { checked: emojiEnabled, disabled: formLocked || !enabled, label: t('persona.emojiToggle'), onChange: (next) => { if (formLocked || !enabled) return; setEmojiEnabled(next); markDirty() } })
-                      : jsx('span', { className: 'dss-hint', children: t('persona.emojiUnsupported') }),
-                    jsx('div', { className: 'dss-hint', children: t('persona.emojiHint') }),
-                  ],
-                }),
+              ],
+            }),
+            jsxs('div', { className: 'dss-identity-row dss-emoji-row', children: [
+              jsxs('div', { className: 'dss-emoji-copy', children: [
+                jsx('div', { className: 'dss-emoji-title', children: t('persona.emojiOutput') }),
+                jsx('div', { className: 'dss-hint', children: t('persona.emojiDesc') }),
+                emojiSupported ? null : jsx('div', { className: 'dss-hint', children: t('persona.emojiUnsupported') }),
+              ]}),
+              jsx(ui.Switch, { checked: emojiEnabled, disabled: formLocked || !enabled || !emojiSupported, label: t('persona.emojiToggle'), onChange: (next) => { if (formLocked || !enabled || !emojiSupported) return; setEmojiEnabled(next); markDirty() } }),
+            ]}),
+            jsx('div', { className: 'dss-hint dss-emoji-note', children: t('persona.emojiNote') }),
               ],
             }),
             jsxs('div', {

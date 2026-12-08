@@ -1,18 +1,31 @@
 # Changelog
 
+## 1.4.1 — 2026-12-08
+
+- **Layout**: the 昵称 / 自称 inputs fill the row; the Emoji control is a full-width row with title, benefit description, switch, and a full-width note box, instead of the cramped third column.
+- **Emoji semantics**: switch on forces at least one emoji and requires one in innerOS; every present card (conclusion / suggestions / risk / explanation) and innerOS must carry 1; table cells / code / commands / paths / logs / diffs stay 0; full Unicode, no whitelist; switch off forbids emoji everywhere, including innerOS.
+- **Subagents**: a separate subagent-only section forbids emoji in worker reports.
+- 202/202 tests; desktop-check / theme gates pass.
+
+### 中文
+- **布局**：昵称 / 自称两列等宽填满；Emoji 改成独立整行（标题 + 描述 + 开关），备注做成整行小卡，不再挤在窄列里。
+- **语义**：开 = 每张出现的卡（结论 / 建议 / 风险 / 讲解）与 innerOS 各带 1 个；表格 / 代码 / 命令 / 路径 / 日志 / diff 永远 0；全量 Unicode，不设白名单；关=全禁（含 innerOS）。
+- **子代理**：新增子代理专用 no-emoji section，worker 报告一律不用。
+- 202/202 测试通过；desktop-check / theme 门禁通过。
+
 ## 1.4.0 — 2026-12-08
 
 **English**
 
 - **Emoji output switch on the persona page**: the 昵称 / 自称 inputs are narrowed to 180px and a new “Emoji output” switch sits to their right (default on, saved globally, applies to new messages). The “Speaking style” field is a plain textarea again — the old emoji insert button and picker panel are gone.
-- **Emoji rules**: when on, the per-turn persona tail reminder allows emoji only in chat text (`short` / `normal` / `table` conclusion, points, suggestions, risk, explanation, innerOS); `table.rows` cells, fenced or inline code, commands, paths, logs, and diffs never use emoji. At most 1–2 per reply, tied to an emotional beat, never as decoration, bullets, or word substitutes. Lead sessions only — persona is not injected into subagents. Turning the switch off appends a no-emoji rule after the style line so examples cannot leak either.
+- **Emoji rules**: when on, the per-turn persona tail reminder allows emoji only in chat text (`short` / `normal` / `table` conclusion, points, suggestions, risk, explanation, innerOS); `table.rows` cells, fenced or inline code, commands, paths, logs, and diffs never use emoji. Switch on forces at least one emoji and requires one in innerOS; each other card carries at most 1 (0 allowed); table cells / code / commands / paths / logs / diffs stay 0; the model chooses which / where; switch off forbids emoji everywhere, including innerOS; subagents get a separate no-emoji section. Lead sessions only — persona is not injected into subagents. Turning the switch off appends a no-emoji rule after the style line so examples cannot leak either.
 - **Config**: new `personaEmojiEnabled` (boolean, default `true`); the identity block reads it, saves it with the rest of the persona form, increments `personaRevision`, and only root sessions get the rule.
 - **Regression**: 201/201 tests pass (new UI switch test, config default/off assertions, prompt on/off assertions); `lib/` rebuilt from `src/`.
 
 **中文**
 
 - **人格页新增 Emoji 表情输出开关**：昵称 / 自称输入收窄到 180px，右侧新增「Emoji 表情输出」开关（默认开启，全局保存，只影响新消息）；「说话方式」恢复为纯文本框，旧的「插入表情」按钮与面板已移除。
-- **Emoji 规则**：开启时只允许出现在聊天正文（`short` / `normal` / `table` 的结论、要点、建议、风险、讲解、innerOS）；`table.rows` 单元格、代码块、行内代码、命令、路径、日志、diff 一律不用。每条回复最多 1–2 个，只放在情绪节点，不做装饰、列表符号或文字替代；只有主 agent（lead）可用，子代理不注入人格。关闭时在风格行之后追加禁用规则，风格示例里的表情同样视为禁用。
+- **Emoji 规则**：开启时只允许出现在聊天正文（`short` / `normal` / `table` 的结论、要点、建议、风险、讲解、innerOS）；`table.rows` 单元格、代码块、行内代码、命令、路径、日志、diff 一律不用。开关开启时强制至少 1 个 emoji 且 innerOS 必带，其他卡片每张最多 1 个（可 0），表格 / 代码 / 命令 / 路径 / 日志 / diff 永远 0；用哪个 / 放在哪由模型根据回复内容决定；关闭则全禁（含 innerOS）；子代理另有 no-emoji section；只有主 agent（lead）可用，子代理不注入人格。关闭时在风格行之后追加禁用规则，风格示例里的表情同样视为禁用。
 - **配置**：新增 `personaEmojiEnabled`（布尔，默认 `true`）；身份区读写、随人格表单保存并递增 `personaRevision`，只有根会话会拿到规则。
 - **回归**：201/201 测试通过（新增开关 UI 测试、配置默认 / 关闭断言、提示词开启 / 关闭断言）；`lib/` 由 `src/` 重建。
 
