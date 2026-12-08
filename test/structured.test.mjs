@@ -19,6 +19,7 @@ import {
   MAX_SESSION_ENTRIES,
   REMINDER_NAME,
   SECTION_NAME,
+  SUBAGENT_EMOJI_SECTION_NAME,
   PERSONA_MAX_BYTES,
   PERSONA_MODE_RULES,
   PERSONA_ORDER,
@@ -561,7 +562,9 @@ test('1.2.1 尾部风格硬提醒：人格开启时追加风格原文与 innerOs
     // 风格原文去换行后是最后一行：确保它是最后读到的一句。
     assert.equal(reminder.split('\n').at(-1), '- 风格原文：中二病语气 像在念必杀技台词')
     // Emoji 默认开启：权限行在风格行之前，风格行仍是最后一句。
-    assert.match(reminder, /- Emoji：只允许在聊天正文/)
+    assert.match(reminder, /- Emoji：开启时必须至少使用 1 个/)
+    assert.match(reminder, /每张出现的卡/)
+    assert.match(reminder, /innerOS 都必须各带 1 个/)
 
     // innerOS 关闭：仍追加风格硬提醒，但不要求 innerOs 字段。
     const noOs = fakeCtx()
@@ -576,6 +579,7 @@ test('1.2.1 尾部风格硬提醒：人格开启时追加风格原文与 innerOs
     apply(noEmoji.ctx, { defaultEnabled: true, personaEnabled: true, personaEmojiEnabled: false, persona: tone })
     const noEmojiReminder = noEmoji.sections.find((section) => section.name === REMINDER_NAME).text(mainContext('session-a'))
     assert.match(noEmojiReminder, /- Emoji：本轮关闭/)
+    assert.match(noEmojiReminder, /innerOS 也不许带/)
     assert.ok(noEmojiReminder.split('\n').at(-1).startsWith('- Emoji：本轮关闭'))
   } finally {
     box.cleanup()
@@ -610,7 +614,7 @@ test('1.3.11 尾部风格硬提醒锚定本轮称呼 / 自称，历史旧称号�
     assert.equal(personaTailReminder('', false, '甲', '乙'), '')
     assert.match(personaTailReminder('风格', false, null, undefined), /本轮自称一律用「（未设置）」，对用户称呼一律用「Boss」/)
     assert.equal(personaTailReminder('风格', false, '甲', '乙', null).includes('Emoji：'), false)
-    assert.match(personaTailReminder('风格', false, '甲', '乙', true), /- Emoji：只允许在聊天正文/)
+    assert.match(personaTailReminder('风格', false, '甲', '乙', true), /- Emoji：开启时必须至少使用 1 个/)
     assert.match(personaTailReminder('风格', false, '甲', '乙', false), /- Emoji：本轮关闭/)
 
     // 人格关闭：整段风格提醒不注入，硬锚定也不出现。
@@ -741,7 +745,7 @@ test('tone：顺序、64KB、style.md 覆盖、内容合同与风格分区、wra
     writeFileSync(styleFile(), 'CUSTOM BASE\n')
     const { ctx, sections } = fakeCtx()
     apply(ctx, { defaultEnabled: true, personaEnabled: true, persona: whale })
-    assert.deepEqual(sections.map((section) => section.order).sort((a, b) => a - b), [9900, 10240, 10250, 10275, 10300])
+    assert.deepEqual(sections.map((section) => section.order).sort((a, b) => a - b), [9900, 10240, 10250, 10275, 10280, 10300])
     assert.equal(sections.filter((section) => section.name === CONTRACT_SECTION_NAME).length, 1)
     assert.equal(sections.filter((section) => section.name === PERSONA_SECTION_NAME).length, 1)
     assert.equal(sections.filter((section) => section.name === TONE_ANCHOR_SECTION_NAME).length, 1)
@@ -777,7 +781,7 @@ test('tone：顺序、64KB、style.md 覆盖、内容合同与风格分区、wra
     // tailReminder=false 只为兼容旧配置保留：1.2.0 起尾部提醒固定开启，不再被它关闭。
     const noTail = fakeCtx()
     apply(noTail.ctx, { defaultEnabled: true, tailReminder: false, personaEnabled: true, persona: whale })
-    assert.equal(noTail.sections.length, 5)
+    assert.equal(noTail.sections.length, 6)
     assert.ok(noTail.sections.find((section) => section.name === REMINDER_NAME).text(mainContext('session-a')).startsWith(PERSONA_REMINDER_TEXT))
     assert.equal(noTail.sections.find((section) => section.name === TONE_ANCHOR_SECTION_NAME).text(mainContext('session-a')), '')
     assert.match(noTail.sections.find((section) => section.name === PERSONA_SECTION_NAME).text(mainContext('session-a')), /发送前自检/)
@@ -992,6 +996,24 @@ test('人格只注入根会话：子代理 / 委派 / 聊天 fork 会话全部�
   }
 })
 
+test('子代理 emoji 边界：根会话为空、子代理强制不用', () => {
+  const box = isolate()
+  try {
+    const whale = readFileSync('docs/1.0-PERSONA-WHALE.json', 'utf8')
+    const { ctx, sections } = fakeCtx()
+    apply(ctx, { defaultEnabled: true, personaEnabled: true, persona: whale })
+    const boundary = sections.find((section) => section.name === SUBAGENT_EMOJI_SECTION_NAME)
+    assert.ok(boundary)
+    const root = mainContext('session-root')
+    const sub = { agent: { id: 'session-sub', session: { id: 'session-sub', header: { origin: 'subagent', delegationDepth: 1, parentSession: 'session-root' } } } }
+    assert.equal(boundary.text(root), '')
+    assert.match(boundary.text(sub), /不要使用 emoji/)
+    assert.match(boundary.text(sub), /主 agent/)
+  } finally {
+    box.cleanup()
+  }
+})
+
 test('fail-open：section 求值异常时返回空串并回调错误', () => {
   let reported = null
   const text = safeSectionText({
@@ -1045,7 +1067,7 @@ test('apply：注册主 section、内容合同与尾部提醒，按会话开关�
   try {
     const { ctx, sections, commands } = fakeCtx()
     apply(ctx, { defaultEnabled: true })
-    assert.equal(sections.length, 5)
+    assert.equal(sections.length, 6)
     assert.equal(sections[0].name, 'dsh-structured:style')
     assert.equal(sections.filter((section) => section.name === CONTRACT_SECTION_NAME).length, 1)
     const contract = sections.find((section) => section.name === CONTRACT_SECTION_NAME)
@@ -1112,7 +1134,7 @@ test('apply：尾部提醒固定注册 + 子代理注入', () => {
   try {
     const { ctx, sections } = fakeCtx()
     apply(ctx, { defaultEnabled: false, tailReminder: false, includeSubagents: true })
-    assert.equal(sections.length, 5)
+    assert.equal(sections.length, 6)
     // tailReminder=false 不再摘掉提醒 section；defaultEnabled=false 时求值为空。
     assert.ok(sections.find((section) => section.name === REMINDER_NAME))
     const sub = { agent: { id: 'uuid-sub', session: { id: 'uuid-sub', header: { origin: 'subagent' } } } }
@@ -1177,7 +1199,7 @@ test('apply：没有 commands 服务时注入照常工作', () => {
       },
     }
     assert.doesNotThrow(() => apply(ctx, { defaultEnabled: true }))
-    assert.equal(sections.length, 5)
+    assert.equal(sections.length, 6)
     assert.equal(sections[0].text(mainContext('session-a')), '')
     assert.match(sections.find((section) => section.name === CONTRACT_SECTION_NAME).text(mainContext('session-a')), /PersonaMode 内容合同/)
   } finally {
