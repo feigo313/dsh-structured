@@ -1003,3 +1003,11 @@
 - **issue 水位**：open issue **0**、open repo PR **0**（无变化）。
 - **线上快照**：CI 最新 `47542820067` success（head `7849ea2`）；npm latest `1.3.11`；Release v1.3.11 资产 1,924,256 B（下载 **10**，第 72 轮为 4）；**市场 PR #21299 已 MERGED**，上游 listing tarball 实测已指 `v1.3.11`（第 72 轮仍指 v1.3.9）→ 三端（GitHub / npm / 市场）齐平。
 - **本轮动作**：只读抓取 + 版本检查；唯一实质变化是市场合并与 listing 前进，另 Release 下载数增长；追加本日志并本地 commit（不 push，main ahead 3）。
+
+## 2026-12-08 · 1.4.0 / 1.4.1 发布（接手被归档会话的本地日志更新）
+
+- **发布事实（现查验证）**：远端 main `36811e2`（release: 1.4.1），父 `ab3a8bb`（docs: point marketplace at v1.4.0）；tag `v1.4.0` / `v1.4.1` 远端均存在；npm dist-tags.latest `1.4.1`；Release v1.4.1 资产 `dsh-structured-1.4.1.tgz` **1,929,825 B**（下载 **1**）、v1.4.0 资产 **1,927,531 B**（下载 **1**）；CI 最近三次 `47999983535`(`36811e2`) / `47992204883`(`ab3a8bb`) / `47991369635`(`4f22e12`) 全 success；profile `desktop` 已装 **1.4.1**。
+- **版本内容**：1.4.0 新增 `personaEmojiEnabled`（默认 true）与人格页 Emoji 开关、聊天正文 emoji 规则，201/201 测试通过；1.4.1 调整昵称/自称布局与 Emoji 整行、每张卡 + innerOS 各带 1 个 emoji、子代理禁 emoji、innerOS 按可见字符计长，202/202 测试通过，desktop-check / theme-contrast 80 / theme-hue 12 全 PASS。
+- **市场侧未齐**：上游 awesome-dsh-plugin listing tarball 现查仍指 **v1.3.11**；已有两个 OPEN / MERGEABLE / CLEAN 的 1.4.x PR：#21742（v1.4.0）与 #21753（v1.4.1），同一行先后冲突，建议合 #21753 并关 #21742（需 Boss 决定，本轮未动）；本仓 `marketplace/data/plugins/feigo313__dsh-structured.yml` 工作树原有未提交改动 v1.4.0→v1.4.1，本轮随日志一起提交（仅本仓参考副本，未开 PR、未推）。
+- **本地/远端差异**：本地 HEAD `9795143` 与远端 `36811e2` 的 git diff 仅 yml 行尾 CRLF/LF 不同（7 行），内容等价；fetch 后 ahead 2 / behind 2 属 API 建提交导致的 SHA 分叉，不 force push。
+- **本轮动作**：接手被归档的 1.4.1 会话，只读核验 + 追加本日志 + 本地 commit；未 push / tag / Release / npm publish / 市场 PR。
