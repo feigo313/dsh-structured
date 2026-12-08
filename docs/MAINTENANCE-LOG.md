@@ -996,3 +996,10 @@
 - **issue 水位**：open issue **0**、open repo PR **0**（与第 71 轮一致）。
 - **线上快照**：CI 最新 `47542820067` success（head `7849ea2`）；npm latest `1.3.11`；Release v1.3.11 资产 1,924,256 B（下载 **4**，第 71 轮为 2）；市场 PR #21299 仍 OPEN / MERGEABLE / CLEAN，上游 listing tarball 仍指 v1.3.9。
 - **本轮动作**：只读抓取 + 版本检查；与第 71 轮相比仅 Release 下载数 2→4 与 DSH alpha 信息，无新增项；追加本日志并本地 commit（不 push）。
+
+## 2026-12-08 · 第 73 轮（每日巡检；**有变化**：市场 listing 前进到 1.3.11）
+
+- **DSH 版本检查**：npm `@deepseek-ai/dsh` dist-tags latest/next `0.2.2-rc.5`、alpha `0.2.3-alpha.4`；无新正式版，不触发适配（已装宿主版本无法直读，最近实测 0.2.2-rc.5）。
+- **issue 水位**：open issue **0**、open repo PR **0**（无变化）。
+- **线上快照**：CI 最新 `47542820067` success（head `7849ea2`）；npm latest `1.3.11`；Release v1.3.11 资产 1,924,256 B（下载 **10**，第 72 轮为 4）；**市场 PR #21299 已 MERGED**，上游 listing tarball 实测已指 `v1.3.11`（第 72 轮仍指 v1.3.9）→ 三端（GitHub / npm / 市场）齐平。
+- **本轮动作**：只读抓取 + 版本检查；唯一实质变化是市场合并与 listing 前进，另 Release 下载数增长；追加本日志并本地 commit（不 push，main ahead 3）。
