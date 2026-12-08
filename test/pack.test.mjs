@@ -19,14 +19,14 @@ test('pack：鲸鱼娘 JSON/许可/署名随包，1.0 草稿不随包', () => {
   assert.equal(files.includes('test/fixtures/persona-gate/no-persona.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/persona-append.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/style-override.md'), false, 'pack should exclude old gate fixture')
-  assert.equal(files.length, 65, 'pack file count must match 1.3.11 (no new test file; 65 since 1.3.10)')
+  assert.equal(files.length, 65, 'pack file count must match 1.4.0 (no new test file; 65 since 1.3.10)')
   // 体积断言带 16 KB 容差：tar 条目的平台元数据（权限位等）让同一内容在
   // Linux CI 与本地 Windows 上相差 ~137 B，精确字节断言跨平台不稳定。
-  // 本地基线为 2026-12-05 1.3.11（尾部硬提醒锚定本轮自称 / 对用户称呼、历史旧称号作废；身份头与
-  // 锚点统一默认值 + 2 条回归测试；没有新增测试文件，文件数仍 65）：最终 1.3.11 为
-  // 1,924,256 / 3,048,103（含 CHANGELOG）；1.3.10 为 1,920,170 / 3,035,383；CI 以容差校验。
-  const PINNED_SIZE = 1924256
-  const PINNED_UNPACKED = 3048103
+  // 本地基线为 2026-12-08 1.4.0（人格页 Emoji 开关 + Emoji 规则 + 180px 昵称/自称；
+  // 没有新增测试文件，文件数仍 65）：最终 1.4.0 为 1,927,531 / 3,055,854（含 CHANGELOG）；
+  // 1.3.11 为 1,924,256 / 3,048,103；CI 以 16 KB 容差校验。
+  const PINNED_SIZE = 1927531
+  const PINNED_UNPACKED = 3055854
   const TOLERANCE = 16384
   assert.ok(
     Math.abs(parsed[0].size - PINNED_SIZE) <= TOLERANCE,

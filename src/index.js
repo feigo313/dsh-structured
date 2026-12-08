@@ -272,9 +272,10 @@ const sanitizeToneText = (value) => String(value)
  * @param {boolean} [innerOs] personaInnerOsEnabled 为真时要求 normal / table 带 innerOs
  * @param {unknown} [selfName] 已通过 parsePersona 的 tone.selfName；空 / 非字符串回退「（未设置）」
  * @param {unknown} [userName] 已通过 parsePersona 的 tone.userName；空 / 非字符串回退「Boss」
+ * @param {boolean|null} [emoji] 人格 emoji 开关：true 允许聊天 emoji，false 全面禁用，null/undefined 不追加规则
  * @returns {string}
  */
-export function personaTailReminder(style, innerOs = false, selfName = '', userName = '') {
+export function personaTailReminder(style, innerOs = false, selfName = '', userName = '', emoji = null) {
   if (typeof style !== 'string') return ''
   const safeStyle = sanitizeToneText(style).trim()
   if (safeStyle === '') return ''
@@ -288,7 +289,13 @@ export function personaTailReminder(style, innerOs = false, selfName = '', userN
   if (innerOs === true) {
     lines.push('- normal / table 回复必须包含 innerOs 字段：≤30 字、第一人称、跟随风格；不复述任务、不解释；short / code / diff / error 可省。')
   }
+  if (emoji === true) {
+    lines.push('- Emoji：只允许在聊天正文（short / normal / table 的结论、要点、建议、风险、讲解、innerOs 等文字字段）使用；table.rows 的单元格、代码块、行内代码、命令、路径、日志、diff 一律不用；每条回复最多 1–2 个，只在情绪节点，不做装饰、列表符号或文字替代；只有主 agent（lead）可用，子代理报告一律不用。')
+  }
   lines.push('- 风格原文：' + safeStyle)
+  if (emoji === false) {
+    lines.push('- Emoji：本轮关闭，任何位置都不要输出 emoji；风格示例里的表情同样视为禁用。')
+  }
   return lines.join(String.fromCharCode(10))
 }
 
@@ -390,6 +397,7 @@ export const Config = Schema.object({
   personaEnabled: k(Schema.boolean().default(DEFAULT_PERSONA_ENABLED).description('语气风格 / Tone: 只控说话风格、前后缀与身份头；关闭后内容合同仍注入')),
   personaHeadEnabled: k(Schema.boolean().default(DEFAULT_PERSONA_HEAD_ENABLED).description('身份头 / Identity header: 头像 / 名字 / 签名；仅 personaEnabled=true 时生效，人格关闭时视为关闭')),
   personaInnerOsEnabled: k(Schema.boolean().default(true).description('内心OS / Inner OS: 卡片外最后一句随机吐槽；仅人格开启时生效')),
+  personaEmojiEnabled: k(Schema.boolean().default(true).description('Emoji 表情输出 / Emoji output: 仅主 agent 的聊天文字可用；代码 / 命令 / 路径 / diff / 表格单元格保持中性；子代理一律不用')),
   persona: k(Schema.string().default(DEFAULT_PERSONA_JSON).description('语气风格 JSON / tone@1 JSON: 内部 canonical 数据，不向用户暴露裸编辑')),
   personaRevision: k(Schema.number().default(0).description('语气风格全局修订号 / 内部：保存时递增，供所有会话重建 prompt')),
   personaName: k(Schema.string().default(DEFAULT_PERSONA_NAME).description('语气风格 / 显示名: 档案行与预览身份行')),
@@ -741,6 +749,8 @@ export function apply(ctx, config = {}) {
   const personaEnabledNow = () => readConfig(config?.personaEnabled) === true
   const personaHeadEnabledNow = () => readConfig(config?.personaHeadEnabled) !== false
   const personaInnerOsNow = () => readConfig(config?.personaInnerOsEnabled) !== false
+  // 默认开启：保留现状（风格里本来就有零星表情），用户可显式关闭。
+  const personaEmojiNow = () => readConfig(config?.personaEmojiEnabled) !== false
   const personaRawNow = () => readConfig(config?.persona)
   const personaRevisionNow = () => Number(readConfig(config?.personaRevision)) || 0
   const contentDepthNow = () => normalizeContentDepth(readConfig(config?.contentDepth))
@@ -885,7 +895,7 @@ export function apply(ctx, config = {}) {
       if (!pluginEnabledNow() || !personaEnabledNow() || !isRootSessionContext(context) || !enabledFor(context)) return ''
       const parsed = parsePersona(personaRawNow())
       if (!parsed.ok) return ''
-      return personaTailReminder(parsed.doc.style, personaInnerOsNow() === true, parsed.doc.selfName, parsed.doc.userName)
+      return personaTailReminder(parsed.doc.style, personaInnerOsNow() === true, parsed.doc.selfName, parsed.doc.userName, personaEmojiNow())
     } catch (error) {
       warn('尾部风格硬提醒求值失败，已跳过', error)
       return ''

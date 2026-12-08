@@ -239,6 +239,26 @@ test('1.2.0 人格：身份头子开关 + 风格预设组（说话方式 + 内�
   assert.ok(avatar, 'default whale avatar must be a real image')
 })
 
+test('1.4.0 人格：昵称 / 自称行加入 Emoji 开关，说话方式不再有表情入口', async () => {
+  const state = { status: 'ready', writable: true, revision: 0, value: { persona: whale, personaEnabled: true, personaRevision: 0, personaEmojiEnabled: true } }
+  const calls = []
+  const harness = makeHarness(state, async (field, value) => { calls.push([field, value]) })
+  const text = harness.nodes().map((item) => String(textOf(item.props.children))).join(' ')
+  assert.match(text, /Emoji 表情输出/)
+  assert.match(text, /聊天文字可用/)
+  const emojiSwitch = harness.nodes().find((item) => item.type?.name === 'Switch' && item.props.label === '开启')
+  assert.ok(emojiSwitch, 'emoji switch must exist')
+  assert.equal(emojiSwitch.props.checked, true)
+  assert.equal(emojiSwitch.props.disabled, false)
+  // 说话方式是纯文字：旧的「插入表情」按钮与面板必须消失。
+  assert.equal(harness.nodes().some((item) => item.props?.title === '插入表情'), false)
+  assert.equal(harness.nodes().some((item) => String(item.props?.className ?? '').includes('dss-emoji-panel')), false)
+  assert.ok(harness.findTextarea('搞怪/傲娇'))
+  emojiSwitch.props.onChange(false)
+  await harness.click('保存')
+  assert.ok(calls.some(([field, value]) => field === 'personaEmojiEnabled' && value === false), 'emoji switch must save globally')
+})
+
 test('v5 编辑三字段/名称/签名 → 保存 persona + enabled + revision + 档案字段', async () => {
   const calls = []
   const harness = makeHarness(baseState, async (field, value) => { calls.push([field, value]) })

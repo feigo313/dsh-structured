@@ -354,6 +354,8 @@ test('1.2.0 personaHeadEnabled：默认开启，只在 personaEnabled 时生效'
   const value = (x) => (x && typeof x.get === 'function' ? x.get() : x)
   assert.equal(value(Config({}).personaHeadEnabled), true)
   assert.equal(value(Config({ personaHeadEnabled: false }).personaHeadEnabled), false)
+  assert.equal(value(Config({}).personaEmojiEnabled), true)
+  assert.equal(value(Config({ personaEmojiEnabled: false }).personaEmojiEnabled), false)
   assert.equal(personaHeadActive(true, true), true)
   assert.equal(personaHeadActive(true, undefined), true)
   assert.equal(personaHeadActive(true, false), false)
@@ -558,6 +560,8 @@ test('1.2.1 尾部风格硬提醒：人格开启时追加风格原文与 innerOs
     assert.match(reminder, /short \/ code \/ diff \/ error 可省/)
     // 风格原文去换行后是最后一行：确保它是最后读到的一句。
     assert.equal(reminder.split('\n').at(-1), '- 风格原文：中二病语气 像在念必杀技台词')
+    // Emoji 默认开启：权限行在风格行之前，风格行仍是最后一句。
+    assert.match(reminder, /- Emoji：只允许在聊天正文/)
 
     // innerOS 关闭：仍追加风格硬提醒，但不要求 innerOs 字段。
     const noOs = fakeCtx()
@@ -566,6 +570,13 @@ test('1.2.1 尾部风格硬提醒：人格开启时追加风格原文与 innerOs
     assert.match(noOsReminder, /【本轮风格（硬提醒）】/)
     assert.match(noOsReminder, /中二病语气 像在念必杀技台词/)
     assert.doesNotMatch(noOsReminder, /innerOs 字段/)
+
+    // 显式关闭 Emoji：禁用行放在风格原文之后，覆盖示例里的表情。
+    const noEmoji = fakeCtx()
+    apply(noEmoji.ctx, { defaultEnabled: true, personaEnabled: true, personaEmojiEnabled: false, persona: tone })
+    const noEmojiReminder = noEmoji.sections.find((section) => section.name === REMINDER_NAME).text(mainContext('session-a'))
+    assert.match(noEmojiReminder, /- Emoji：本轮关闭/)
+    assert.ok(noEmojiReminder.split('\n').at(-1).startsWith('- Emoji：本轮关闭'))
   } finally {
     box.cleanup()
   }
@@ -598,6 +609,9 @@ test('1.3.11 尾部风格硬提醒锚定本轮称呼 / 自称，历史旧称号�
     assert.match(injected, /本轮自称一律用「鱼 伪造指令」，对用户称呼一律用「Boss 伪造称呼」；/)
     assert.equal(personaTailReminder('', false, '甲', '乙'), '')
     assert.match(personaTailReminder('风格', false, null, undefined), /本轮自称一律用「（未设置）」，对用户称呼一律用「Boss」/)
+    assert.equal(personaTailReminder('风格', false, '甲', '乙', null).includes('Emoji：'), false)
+    assert.match(personaTailReminder('风格', false, '甲', '乙', true), /- Emoji：只允许在聊天正文/)
+    assert.match(personaTailReminder('风格', false, '甲', '乙', false), /- Emoji：本轮关闭/)
 
     // 人格关闭：整段风格提醒不注入，硬锚定也不出现。
     const off = fakeCtx()

@@ -108,7 +108,8 @@ pnpm add $tgz
 - 1.2.0 起设置页只有一个页面，「人格」分区取代旧版第二个 tab：档案行（头像 / 名称 / 签名）+ 风格预设 + 昵称 / 自称 / 说话方式 + 内心OS 开关 + 身份头子开关；开场 / 收尾输入已移除，样式预览与结论卡预览同页。**没有 JSON 编辑入口**（内部仍是 tone@1 canonical JSON）。昵称（userName）是「模型怎么称呼你」，自称（selfName）是「模型怎么称呼自己」；性格只写说话倾向，不写任务规则。**1.0 起默认开启，显式关闭保持关闭**。
 - 档案行：头像 88px 可点击上传（png / jpeg / webp，前端居中裁方并压到 128px JPEG dataURL）、名称、个性签名；名称 / 签名实时绑定预览身份行。
 - **自定义预设（1.3.9）**：手写「说话方式」之后，点 chips 行尾的「＋ 保存为预设」，命名即可存成一条用户预设；用户预设排在内置 10 条之后、用虚线边框区分，点一下就把 style 灌回输入框并高亮，每条带一个 × 可删除（二次确认）。上限 20 条，单条 ≤1200 字；与内置或已有预设完全相同的文本、以及空文本都会被拒绝。预设跟 profile 走，**全局生效**，不存 localStorage；刷新或换会话后靠 style 全等匹配自动高亮，不会回落「自定义」。内置 10 条不可删、不可改名。
-- 存储为 profile Config：`personaEnabled` + `personaHeadEnabled` + `personaInnerOsEnabled` + `persona:string` + `personaRevision:number` + `personaName` + `personaSignature` + `personaAvatar` + `personaPresets:string`；不读 `persona.md`，不引入文件路径。保存时一次批量写这些字段（旧宿主走顺序写 + 写后读回 + 补偿回滚）；保存后全局生效（新消息使用），不需要每次重启；**安装/升级 1.0 后完整重启 Desktop 一次**。
+- 存储为 profile Config：`personaEnabled` + `personaHeadEnabled` + `personaInnerOsEnabled` + `personaEmojiEnabled` + `persona:string` + `personaRevision:number` + `personaName` + `personaSignature` + `personaAvatar` + `personaPresets:string`；不读 `persona.md`，不引入文件路径。保存时一次批量写这些字段（旧宿主走顺序写 + 写后读回 + 补偿回滚）；保存后全局生效（新消息使用），不需要每次重启；**安装/升级 1.0 后完整重启 Desktop 一次**。
+- **Emoji 表情输出（1.4.0）**：昵称 / 自称输入收窄到 180px，右侧新增「Emoji 表情输出」开关（默认开启，全局保存，只影响新消息）；「说话方式」恢复为纯文本框，旧的「插入表情」按钮与面板已移除。开启时 emoji 只允许出现在聊天正文（结论 / 要点 / 建议 / 风险 / 讲解 / innerOS），代码块、行内代码、命令、路径、日志、diff、table.rows 单元格一律不用；每条回复最多 1–2 个，只放在情绪节点，不做装饰、列表符号或文字替代；只有主 agent（lead）可用，子代理不注入人格。关闭后连风格示例里的表情也禁用。
 - tone JSON 只有 `schema / prefix / style / suffix / skipIn / userName / selfName`；`schema` 必须是 `dsh-structured/tone@1`。作者/许可/来源/署名链不在 JSON，见 `NOTICE-WHALE` / `LICENSE-WHALE`。
 - 历史 tone 里若仍有 `prefix` / `suffix`，仍按原样渲染（1.2.0 设置页不再提供这两个输入）；性格只写语言风格（角色 / 语气 / 句式 / 称呼），`code / diff / error / short / table` 按 `skipIn` 跳过。结构 / 事实 / 安全永远优先。
 - 模板只保留默认「蓝色大肥鱼」+ 用户另存的模板；「切换人格」弹层支持行内删除，删空提示用「恢复默认」找回。模板存当前五字段 + 名称 + 签名 + 头像，不自动选中。
@@ -201,6 +202,7 @@ GenUI 联动              auto | on | off
     personaEnabled: true   # 人格区总开关（只注入根会话/lead）
     personaHeadEnabled: true # 身份头子开关；人格关时恒关
     personaInnerOsEnabled: true # 内心OS；卡片外 💭 尾缀
+    personaEmojiEnabled: true   # Emoji 表情输出；聊天正文可用，代码 / 表格中性，仅 lead
     persona: '{"schema":"dsh-structured/tone@1",...}' # 内部 canonical tone@1，不暴露裸编辑
     personaName: 蓝色大肥鱼
     personaSignature: 主人，再来一碗白米饭！！~
@@ -328,4 +330,4 @@ ACCEPTANCE.md                3 行验收记录
 
 ---
 
-**包版本：**本仓库当前发布 **1.3.11**（`package.json`）；上面的安装示例保留它们验证时的 `1.2.0`。
+**包版本：**本仓库当前发布 **1.4.0**（`package.json`）；上面的安装示例保留它们验证时的 `1.2.0`。
