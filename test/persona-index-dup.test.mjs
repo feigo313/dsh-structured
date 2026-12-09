@@ -152,6 +152,25 @@ test('1.4.2 只标了前两条（占多数）：只剥这两条，其余不动',
   assert.deepEqual(texts(markdown, 'ol.dss-points li'), ['第一条带前缀', '第二条带前缀', '第三条没前缀', '第四条没前缀'])
 })
 
+test('1.4.2 只有一条建议且以 1 开头：单条不剥，保住正常正文', () => {
+  const markdown = render(envelope({
+    version: 1,
+    kind: 'normal',
+    conclusion: { lead: '结论' },
+    suggestions: ['1 个 PR 还等着合并'],
+  }))
+  assert.deepEqual(texts(markdown, '.dss-card-next li'), ['1 个 PR 还等着合并'])
+})
+
+test('1.4.2 只有一条要点且以 A 开头：单条不剥', () => {
+  const markdown = render(envelope({
+    version: 1,
+    kind: 'normal',
+    conclusion: { lead: '结论', points: ['A 方案更稳一点'] },
+  }))
+  assert.deepEqual(texts(markdown, 'ol.dss-points li'), ['A 方案更稳一点'])
+})
+
 test('1.4.2 前缀与位置不对应（B 出现在第一条）：不剥离', () => {
   const markdown = render(envelope({
     version: 1,

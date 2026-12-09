@@ -3127,7 +3127,8 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
     const leadingIndexPattern = (label) => new RegExp('^[\\s\\u3000]*' + label + '[\\s\\u3000]*(?:[.、,，:：)）]|[\\s\\u3000])[\\s\\u3000]*')
     const stripRedundantIndices = (list, labelFor) => {
       const texts = list.map((item) => String(item ?? ''))
-      if (texts.length === 0) return texts
+      // 单条不剥：「1 个 PR 待合」「A 方案更稳」这类以序号 / 字母开头的正常正文不能被吃掉。
+      if (texts.length < 2) return texts
       const marked = texts.filter((text, index) => leadingIndexPattern(labelFor(index)).test(text))
       // 全带 → 一定是重复；只标了一部分时，至少两条且占多数才认（避免「A 方案更稳」这类正常开头被误伤）。
       const allMarked = marked.length === texts.length
