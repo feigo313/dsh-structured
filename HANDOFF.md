@@ -35,6 +35,8 @@
 
 ## 3. 当前状态（2026-11-28 收尾 / 1.3.8 已发布，升级周期结束）
 
+- **当前版 1.4.1（2026-12-08 发布）**：三端齐发——远端 main `36811e2` / tag `v1.4.1` / npm `dsh-structured@1.4.1` / Release v1.4.1（资产 1,929,825 B）/ 市场 PR #21753（OPEN，待合并）。1.4.0 = commit `4f22e12` + tag `v1.4.0` + 市场 PR #21742（OPEN，建议合 #21753 后关闭）。**施工会话是 dsh-leader 根会话 session-de04ffe8-d3d6-4da0-92a0-168bcbb0617b**，故结构化会话找不到施工对话；完整经过见 `docs/MAINTENANCE-LOG.md` 末条「1.4.0 / 1.4.1 施工补记」。内容：人格页 Emoji 开关 + 每张卡/innerOS 各带 1 个 emoji + 子代理禁用 + innerOS 可见字符计长；202/202 测试。下面 1.3.8 及更早条目为历史。
+
 - **周期状态（2026-11-28）**：本轮大升级（1.3.0 国际化 → 1.3.8）已收尾，功能冻结；**进入 issues / PR / CI / npm / Release 监控模式**，只做缺陷与发布物一致性维护，暂不加大功能。1.3.4–1.3.7 历史保留在下列各条。
 - **1.3.8（已发布，当前版，补丁）**：修已发布 1.3.7 包内 README 版本行滞后（包内仍写 1.3.4——改这一行的 `c66d821` 在打包之后才提交）与 `scripts/style-gate.mjs:266` 的 12px/13px 断言漂移；`docs/MAINTENANCE.md` §12.2 把 `style-gate` 写进发版顺序。**无运行时变更**：`src/`、`lib/` 与 1.3.7 发布包逐字节相同。`npm test` **176/176**；pack 64 文件 / 1,895,050 B / unpacked 2,938,343 B。远端 main `586fee5`、annotated tag `v1.3.8`、Release 资产 1,895,050 B（sha256 `455c9b95…`）、npm 1.3.8（shasum `2d53f194…`，与 Release 资产同 sha256）、市场 PR **#19540** open（diff 仅 tarball 一行）、profile 已装 1.3.8、CI run `46122868542` success。`docs/RELEASE-1.3.8.md`。
 - **1.3.7（已发布，上一版）**：修「占位后真实设置卡始终不接管」——`setupConfigPage` 在未 inject 的 child 上读 `locale`，Cordis 4.1.0 抛 `cannot get property "locale" without inject`，被注入回调的 catch 吞掉，`registerConfigCard()` 从未执行。修复：locale 探测包 try/catch + 每道门 `configDegrade('<缺失服务>')` 显式降级；`npm test` **176/176**；真实宿主 web 客户端（`http://127.0.0.1:56646`，与 Desktop 同一份 `app.asar` + profile）验到真实卡渲染、占位消失、开关写回、页面无异常。GitHub tag `v1.3.7`、Release 1,893,853 B（sha256 `5e6b2497…`）、npm 1.3.7（shasum `2f3aff6b…`）、远端 main `299e07d`、CI run `46007585146` success。发布文档 `docs/RELEASE-1.3.7.md`。

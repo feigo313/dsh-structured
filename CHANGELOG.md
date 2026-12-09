@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.2 — 2026-12-09
+
+**English**
+- **No duplicated numbering**: the content contract now states that the plugin renders A/B/C for `points` and 1/2/3 for `suggestions`, so item text must not carry its own index prefix. The citation rule was split into its own line so models stop reading it as "label every item".
+- **Renderer defense**: when every item, or at least two and a majority, starts with its own expected marker, that marker is stripped before rendering; a lone `A …` opening is left untouched.
+- **Semantic emoji randomness**: each turn the tail reminder gets a freshly shuffled 6-emoji candidate pool; emoji must match the sentence's emotion / state, different cards in one reply must not reuse one, and emoji from history, style text, self-name or signature are explicitly not precedents. The built-in tsundere style no longer hard-codes 🐳💗.
+- **Regression**: 212/212 tests pass; new `test/persona-index-dup.test.mjs` with 10 cases.
+
+### 中文
+- **编号不再重复**：内容合同明确「编号由插件渲染」——`points` 渲染 A/B/C、`suggestions` 渲染 1/2/3，条目正文不得自带序号前缀；引用规则单独成条，模型不再把它读成「每条都加前缀」。
+- **渲染端兜底**：整组条目（或至少两条且占多数）都带自己的序号时，渲染前剥掉该标记；单条以「A 」开头的正常文本不动。
+- **Emoji 语义随机**：每轮尾部提醒随机抽 6 个候选表情；表情必须贴合当句情绪 / 状态，同一回复内不同卡不得复用，历史消息 / 风格原文 / 自称 / 署名里的表情一律不算先例；内置傲娇风格不再写死 🐳💗。
+- **回归**：212/212 通过；新增 `test/persona-index-dup.test.mjs` 共 10 条用例。
+
 ## 1.4.1 — 2026-12-08
 
 - **Layout**: the 昵称 / 自称 inputs fill the row; the Emoji control is a full-width row with title, benefit description, switch, and a full-width note box, instead of the cramped third column.
