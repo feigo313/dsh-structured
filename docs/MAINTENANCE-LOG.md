@@ -1023,3 +1023,11 @@
 - **老会话规则验证（无需再改代码）**：会话日志探针（`.tmp/probe-rule-evolution.mjs` / `probe-snapshot-times.mjs` / `probe-role-split.mjs`）实测——本会话 32 份 system 快照从「无 emoji 规则」一路更到 1.4.1，1.4.1 原文出现在重载后的 system/message 里（user/developer 角色 0 命中）。结论：**重载后老会话下一轮即吃新规则，走系统提示重拼，不是提示注入、也没做 pre-step**；先前「老会话 prompt 冻结」的判断被日志推翻，正式撤回。
 - **本条动作**：只追加本仓 `docs/MAINTENANCE-LOG.md` 与 `HANDOFF.md` 的版本指针并本地 commit；**未 push / tag / publish / 市场操作**，未改源码与版本。
 
+## 2026-12-09 · 第 74 轮（每日巡检；**有变化**：市场对齐 1.4.1，三端齐平）
+
+- **DSH 版本检查**：npm `@deepseek-ai/dsh` dist-tags latest/next `0.2.2-rc.5`、alpha `0.2.3-alpha.4`；无新正式版，不触发适配（宿主已装版本无法直读 app.asar 成员，最近实测 0.2.2-rc.5）。
+- **issue 水位**：open issue **0**、open repo PR **0**（无变化）。
+- **线上快照（现查）**：CI 最新 `47999983535` success（head `36811e2`）；npm latest `1.4.1`；Release v1.4.1 资产 1,929,825 B（下载 **7**，12-08 晚为 1）；**市场 #21753 已 MERGED、#21742 CLOSED**，上游 listing tarball 现指 `v1.4.1`（12-08 晚仍 v1.3.11）→ GitHub / npm / 市场三端齐平。
+- **合并归因**：Boss 12-08 21:22 授权「市场 可以合并一下」；本会话以 feigo313 账号尝试 gh pr merge（merge / squash）均报 `does not have the correct permissions to execute MergePullRequest`，仓库 viewerPermission=READ，本会话未执行合并；随后由有权限方完成合并（现查状态为准）。
+- **本地状态**：HEAD `e1a43be`，`main...origin/main` ahead 4 / behind 2（本地日志与施工补记提交、远端 API 建提交 SHA 分叉，树等价，不 force push）；本轮仅追加日志并本地 commit，未 push。
+
