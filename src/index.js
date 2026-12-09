@@ -157,7 +157,8 @@ export const PERSONA_MODE_RULES = [
   '- 可选 `explanation`：{"analogy":"生活类比","example":"具体例子"}，至少一项；每段 1-2 句、≤120 字；只在需要展开解释时写，渲染成「讲解」卡，插在结论与表格 / 建议之间；不参与 A/B/C、a/b/c 编号。',
   '- `suggestions` 为 0-5 条，没有建议就省略或写空数组；`risk` 可选，有风险才写一句话，没有风险就省略或写空串，不要为格式补风险；多条风险改用 table，不要把风险写成数组或长段。',
   '- 表格 `head` 2-6 列、`rows` 1-20 行，行列数一致；行索引由插件按顺序生成小写 a/b/c，表头不编号，模型不要自己写。',
-  '- 正文引用卡片时：结论要点用大写 A/B/C（最多 4 条），表行用小写 a/b/c，建议用 1/2/3；组合引用写成 Aa1（结论 A + 表行 a + 建议 1）。三层编号不要混用，也不要另造其它编号。',
+  '- 编号由插件渲染：`points` / `suggestions` 的每条正文直接写内容，不得自己加「A 」「1 」「1.」「1、」「1）」这类序号前缀（会和插件序号叠成两套）；表行同理。',
+  '- 正文引用卡片时才用编号：结论要点用大写 A/B/C（最多 4 条），表行用小写 a/b/c，建议用 1/2/3；组合引用写成 Aa1（结论 A + 表行 a + 建议 1）。这层编号只用来在别的卡片文字里指代某一条，不是给条目加前缀；三层不要混用，也不要另造其它编号。',
   '- 表格首列是标签列：≤10 个汉字；细节放第二列及以后，不要把整句话或整段话塞进首列。',
   '- 表格尾列是状态 / 备注列：≤12 个汉字；具体解释放中间列。',
   '- 卡片标签固定为 结论 / 建议 / 风险，由插件渲染，模型不写。',
@@ -252,7 +253,7 @@ export function contentContractRules(contentDepth = 'general', options = {}) {
  * 一旦漏了整条回复就降级成普通文字、没有卡片。内容合同激活即注入，人格开关不影响。
  */
 export const PERSONA_REMINDER_TEXT = [
-  '提醒：本轮回复仍然只有一个 ```persona fenced block，块外不写正文、标题或 Markdown 卡片；短回复 / 催进度 / 解释 / 报错说明同样用 short 或 normal，省略信封不是合法结果（只会降级成普通文字、没有卡片）。字段：normal / table 要有 conclusion；suggestions 0-5 条，没有建议就省略或写空数组；risk 可选，有风险才写一句话，没有就省略或写空串；需要展开解释时加 explanation（analogy / example 至少一项）；最后一个 } 不能漏——少写一段就少一张卡。',
+  '提醒：本轮回复仍然只有一个 ```persona fenced block，块外不写正文、标题或 Markdown 卡片；短回复 / 催进度 / 解释 / 报错说明同样用 short 或 normal，省略信封不是合法结果（只会降级成普通文字、没有卡片）。字段：normal / table 要有 conclusion；suggestions 0-5 条，没有建议就省略或写空数组；risk 可选，有风险才写一句话，没有就省略或写空串；需要展开解释时加 explanation（analogy / example 至少一项）；最后一个 } 不能漏——少写一段就少一张卡；`points` / `suggestions` 每条正文不要自带编号前缀（插件会加 A/B/C 与 1/2/3，别叠成两套）。',
 ].join(String.fromCharCode(10))
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -261,6 +262,31 @@ const toneRequiredString = (value, max) => typeof value === 'string' && value.tr
 const sanitizeToneText = (value) => String(value)
   .replace(/[\r\n]+/g, ' ')
   .replace(/【\s*(已启用的表达风格|开头前缀|中间风格|结尾后缀|跳过场景|风格数据(?:开始|结束))\s*】/g, '［$1］')
+
+/**
+ * Emoji 参考池（1.4.2）：只用于每轮随机抽样拼成「本轮候选」，不是白名单 —— 模型仍可
+ * 选池外更贴语义的表情。目的是打断长对话里反复抓同一个表情的现象（历史的 💗 / 🐳 锚定）。
+ */
+export const EMOJI_SEED_POOL = [
+  '✅', '🎯', '📌', '🔍', '🧩', '🚀', '⏳', '📊', '📈', '💡',
+  '🧠', '🗂️', '📝', '⚠️', '🚧', '🔒', '🔑', '🌱', '🍀', '🌤️',
+  '🌧️', '🔥', '⚡', '🧊', '🎉', '🍵', '☕', '🍰', '🐟', '🐳',
+  '🌊', '🫧', '🪄', '✨', '💭', '💤', '🫶', '👀', '🫡', '🛠️',
+]
+
+/** 洗牌抽样：rng 可注入以便测试；返回互不重复的候选。 */
+export const pickEmojiSeeds = (count = 6, rng = Math.random) => {
+  const source = [...EMOJI_SEED_POOL]
+  const random = typeof rng === 'function' ? rng : Math.random
+  for (let index = source.length - 1; index > 0; index -= 1) {
+    const swap = Math.min(index, Math.max(0, Math.floor(random() * (index + 1))))
+    const value = source[index]
+    source[index] = source[swap]
+    source[swap] = value
+  }
+  const size = Math.max(1, Math.min(Math.floor(count) || 6, source.length))
+  return source.slice(0, size)
+}
 
 /**
  * 1.2.1 尾部风格硬提醒：风格段 order=10250 不是最后一段，模型优先跟随尾部提醒，
@@ -292,7 +318,8 @@ export function personaTailReminder(style, innerOs = false, selfName = '', userN
     lines.push('- normal / table 回复必须包含 innerOs 字段：≤30 字、第一人称、跟随风格；不复述任务、不解释；short / code / diff / error 可省。开启 Emoji 时 innerOS 必须至少带 1 个 emoji；关闭时不得带。')
   }
   if (emoji === true) {
-    lines.push('- Emoji：开启时必须至少使用 1 个 emoji，且每张出现的卡（结论 / 建议 / 风险 / 讲解）与 innerOS 都必须各带 1 个；用哪个、放在哪里由你根据回复内容决定，不设白名单；只允许出现在聊天正文（short / normal / table 的结论、要点、建议、风险、讲解、innerOs 等文字字段）；table.rows 的单元格、代码块、行内代码、命令、路径、日志、diff 永远 0；emoji 只做情绪点缀，不当列表符号 / 标签 / 文字替代；只有主 agent（lead）可用，子代理报告一律不用。')
+    const seeds = pickEmojiSeeds(6)
+    lines.push('- Emoji：开启时必须至少使用 1 个 emoji，且每张出现的卡（结论 / 建议 / 风险 / 讲解）与 innerOS 都必须各带 1 个；本轮候选参考 ' + seeds.join(' ') + '（只作去重参考，不是白名单：语义更贴的池外表情可自选，禁止硬套）；语义优先——表情必须和当句情绪 / 状态对得上（完成 / 警示 / 思考 / 喜悦 / 等待…对不上就不要加装饰性表情）；随机性——同一回复内不同卡不得用同一个表情，也不要每轮、每条都用同一个，不要把历史消息、风格原文、自称、署名里的表情当固定搭配沿用（那些是锚，不是范例）；只允许出现在聊天正文（short / normal / table 的结论、要点、建议、风险、讲解、innerOs 等文字字段）；table.rows 的单元格、代码块、行内代码、命令、路径、日志、diff 永远 0；emoji 只做情绪点缀，不当列表符号 / 标签 / 文字替代；只有主 agent（lead）可用，子代理报告一律不用。')
   }
   lines.push('- 风格原文：' + safeStyle)
   if (emoji === false) {
