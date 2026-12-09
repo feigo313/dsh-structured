@@ -1004,6 +1004,15 @@
 - **线上快照**：CI 最新 `47542820067` success（head `7849ea2`）；npm latest `1.3.11`；Release v1.3.11 资产 1,924,256 B（下载 **10**，第 72 轮为 4）；**市场 PR #21299 已 MERGED**，上游 listing tarball 实测已指 `v1.3.11`（第 72 轮仍指 v1.3.9）→ 三端（GitHub / npm / 市场）齐平。
 - **本轮动作**：只读抓取 + 版本检查；唯一实质变化是市场合并与 listing 前进，另 Release 下载数增长；追加本日志并本地 commit（不 push，main ahead 3）。
 
+## 2026-12-09 · 1.4.2 发布（编号去重 + Emoji 语义随机）
+
+- **触发**：Boss 22:18 报两个缺陷——要点 / 建议卡前面已有 A/B/C 与 1/2/3，正文又重复一遍；emoji 永远同一个爱心。要求「需要修」，22:32 批准「做个审计 没问题就推」。
+- **根因（两个都是提示词引导，不是渲染崩溃）**：① 合同原句「正文引用卡片时：结论要点用大写 A/B/C…建议用 1/2/3」被模型读成「每条都加前缀」，而 CSS 本来就用 `counter(dss-point,upper-alpha)` / `counter(dss-step,decimal)` 画好序号 → 两套；② 内置傲娇风格写死「开心时加 🐳💗」且规则只写「用哪个由你决定」，长对话历史再自我强化。
+- **修复**：合同拆成「编号由插件渲染，条目正文不得自带序号前缀」+「这层编号只用于引用」；渲染端加 `stripRedundantIndices`（整组或至少两条且过半带自己的序号才剥，单条「1 个 PR 待合」「A 方案更稳」不误伤）；emoji 改为每轮随机抽 6 个候选（40 个参考池、非白名单）+ 语义优先 + 同回复内不复用 + 历史/风格/自称/署名不作先例；傲娇预设移除写死的 🐳💗。
+- **审计**：npm test 214/214（新增 test/persona-index-dup.test.mjs 12 条）；desktop-check / theme-contrast 80 / theme-hue 12 / computed-style 10×10 全 PASS；diff 无 CSS 改动，style-gate 证据仍停在 12-03（手动门禁，未刷新，记作已知项）；用 `git ls-files -z | xargs -0 touch` 复检，发现 3 个同尺寸改动（package.json / README.md / README.zh.md）被 stat 缓存漏掉，已补提交。
+- **发布**：远端 main `a9781558`（API 推送，两跳：969e0708 → a9781558），CI `48325647407`(`969e0708`) 与 `48326286276`(`a9781558`) 均 success；tag `v1.4.2`（annotated `0875737d` → `a9781558`）；Release 资产 `dsh-structured-1.4.2.tgz` **1,935,289 B** / sha256 `277a57e2…`；npm `dist-tags.latest = 1.4.2`（上传后约 8 分钟才在 registry 可见，期间 E404 属传播延迟）；**npm 重建的 tarball 与 Release 资产逐字节相同**（同 sha256）；市场 PR **#22075**（v1.4.1→v1.4.2，OPEN）；desktop profile 已装 1.4.2（备份 package.json / pnpm-lock.yaml 后缀 .bak-pre-142-*）。
+- **待生效**：desktop 当前进程仍加载 1.4.1 bundle，需重载应用后新规则才生效（本轮未重启，Boss 决定时机）。
+
 ## 2026-12-08 · 1.4.0 / 1.4.1 发布（接手被归档会话的本地日志更新）
 
 - **发布事实（现查验证）**：远端 main `36811e2`（release: 1.4.1），父 `ab3a8bb`（docs: point marketplace at v1.4.0）；tag `v1.4.0` / `v1.4.1` 远端均存在；npm dist-tags.latest `1.4.1`；Release v1.4.1 资产 `dsh-structured-1.4.1.tgz` **1,929,825 B**（下载 **1**）、v1.4.0 资产 **1,927,531 B**（下载 **1**）；CI 最近三次 `47999983535`(`36811e2`) / `47992204883`(`ab3a8bb`) / `47991369635`(`4f22e12`) 全 success；profile `desktop` 已装 **1.4.1**。
