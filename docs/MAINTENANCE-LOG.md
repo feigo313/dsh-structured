@@ -1013,6 +1013,13 @@
 - **发布**：远端 main `a9781558`（API 推送，两跳：969e0708 → a9781558），CI `48325647407`(`969e0708`) 与 `48326286276`(`a9781558`) 均 success；tag `v1.4.2`（annotated `0875737d` → `a9781558`）；Release 资产 `dsh-structured-1.4.2.tgz` **1,935,289 B** / sha256 `277a57e2…`；npm `dist-tags.latest = 1.4.2`（上传后约 8 分钟才在 registry 可见，期间 E404 属传播延迟）；**npm 重建的 tarball 与 Release 资产逐字节相同**（同 sha256）；市场 PR **#22075**（v1.4.1→v1.4.2，OPEN）；desktop profile 已装 1.4.2（备份 package.json / pnpm-lock.yaml 后缀 .bak-pre-142-*）。
 - **待生效**：desktop 当前进程仍加载 1.4.1 bundle，需重载应用后新规则才生效（本轮未重启，Boss 决定时机）。
 
+## 2026-12-10 · 第 75 轮（每日巡检；**有变化**：市场合并，三端齐平）
+
+- **DSH 版本检查**：npm `@deepseek-ai/dsh` dist-tags latest/next `0.2.2-rc.5`、alpha `0.2.3-alpha.4`；无新正式版，不触发适配。
+- **issue 水位**：open issue **0**、open repo PR **0**。
+- **线上快照**：CI 最新 `48329023612` success（head `f2e44ca`）；npm latest `1.4.2`；Release v1.4.2 资产 1,935,289 B（下载 **6**）；**市场 PR #22075 已 MERGED（mergedBy=fkysly）**，上游 listing tarball 已指 `v1.4.2` → GitHub / npm / 市场三端齐平（12-09 发布时市场仍停在 v1.4.1）。
+- **本轮动作**：只读抓取 + 版本检查；无代码改动，无 issue 处理；追加本日志并本地 commit（不 push）。
+
 ## 2026-12-08 · 1.4.0 / 1.4.1 发布（接手被归档会话的本地日志更新）
 
 - **发布事实（现查验证）**：远端 main `36811e2`（release: 1.4.1），父 `ab3a8bb`（docs: point marketplace at v1.4.0）；tag `v1.4.0` / `v1.4.1` 远端均存在；npm dist-tags.latest `1.4.1`；Release v1.4.1 资产 `dsh-structured-1.4.1.tgz` **1,929,825 B**（下载 **1**）、v1.4.0 资产 **1,927,531 B**（下载 **1**）；CI 最近三次 `47999983535`(`36811e2`) / `47992204883`(`ab3a8bb`) / `47991369635`(`4f22e12`) 全 success；profile `desktop` 已装 **1.4.1**。
