@@ -1054,3 +1054,12 @@
 - **合并归因**：Boss 12-08 21:22 授权「市场 可以合并一下」；本会话以 feigo313 账号尝试 gh pr merge（merge / squash）均报 `does not have the correct permissions to execute MergePullRequest`，仓库 viewerPermission=READ，本会话未执行合并；随后由有权限方完成合并（现查状态为准）。
 - **本地状态**：HEAD `e1a43be`，`main...origin/main` ahead 4 / behind 2（本地日志与施工补记提交、远端 API 建提交 SHA 分叉，树等价，不 force push）；本轮仅追加日志并本地 commit，未 push。
 
+## 2026-12-12 · 第 77 轮（每日巡检；无变化）
+
+- **触发**：12-12 10:00 定时巡检触发；实际现查 10:36 +08。零信任三态判定沿用前轮；无新增可复现对象，不改源码。
+- **issue 水位**：open issue **0**（#1/#2/#4/#5/#6 全 CLOSED）、open repo PR **0**（仅 #3 MERGED）。与第 76 轮一致，无新增 issue/PR，无分诊与 structured-test 复现对象。
+- **线上快照（现查）**：远端 main `f2e44ca`；本地 HEAD `0c20328`，ahead 11 / behind 5，git status 干净，树不等（本地多出第 74/75/76 轮日志提交，远端多出 1.4.2 三提交 `969e070`/`a978155`/`f2e44ca`；不 force push）；CI 最新 `48329023612` success（head `f2e44ca`，与第 76 轮同，无新 run）；npm latest `1.4.2`（shasum `22eb33b1…`）；Release v1.4.2 资产 1,935,289 B / sha256 `277a57e2…`（下载 **19**，第 76 轮 14），非 draft / 非 prerelease；tag `v1.4.2`。三端版本沿用第 75 轮 v1.4.2 齐平，本轮无新发布。
+- **DSH 版本检查（Boss 12-06 指令）**：npm `@deepseek-ai/dsh` dist-tags latest/next `0.2.2-rc.5`（本机已装同版），**alpha 由第 74 轮的 `0.2.3-alpha.4` 变为 `0.3.0-alpha.1`** —— 属 0.3.0 预发布 alpha，非新正式版（latest 未动）；package.json `dshReleases` 已登记 `0.3.0-rc.1: compatible`，同 major 线更早的 alpha 天然落在 `engines.dsh` 范围内。**不触发兼容适配、不改 dshReleases、不发版**；仅记录，若后续出现正式版 / rc 推进再按 `docs/MAINTENANCE-DSH-0.2.3-ALPHA.md` 清单评估。
+- **本地未推 commit 状态**：HEAD `0c20328` 与远端 `f2e44ca` ahead 11 / behind 5，工作区干净；真实内容差为 `docs/MAINTENANCE-LOG.md`（本地独有第 74/75/76 轮日志）与 `marketplace/data/plugins/feigo313__dsh-structured.yml`（行尾 CRLF/LF，7 行，内容等价）。全部未 push，需 Boss 明确同意 + consent token；本轮不自行推断授权。
+- **本轮动作**：只读抓取 + 版本检查；与第 76 轮相比仅 DSH alpha 号变化与 Release 下载数 14→19，无新增项；追加本日志并本地 commit，**未** push / tag / Release / npm publish / 市场 PR 修改。
+
