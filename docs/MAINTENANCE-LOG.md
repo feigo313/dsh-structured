@@ -1128,3 +1128,10 @@
 - **影响窗口**：现装 desktop 0.2.2-rc.5 一切照旧；失配只在升级到 0.3.0 线（desktop 或 web selfhost）且未发修复版时出现。npm `0.3.0-rc.1` 仍挂 next、latest 未动。
 - **测试**：build + `node --test` 214/214 复跑通过（5.5s，bundled node v24.21.0）；重建后 git 无 diff（lib/src 同步）。
 - **动作**：仅本条更正日志 + 本地 commit；不改代码（先报后做）。前两条（84da7fd、20a8f25、5ddc5db 链上）结论以本条为准修正。
+
+## 2026-12-13 · 记忆同步（HANDOFF 刷新；市场版本核正）
+
+- **触发**：Boss 要求查看项目日志并更新项目记忆。
+- **市场核正**：上游 listing 实为 **v1.4.2**（PR #22075 **MERGED**，2026-12-09T16:28:40Z，tarball 已核为 https://github.com/feigo313/dsh-structured/releases/download/v1.4.2/dsh-structured-1.4.2.tgz）；本仓 `marketplace/data/plugins/feigo313__dsh-structured.yml` 仍写 v1.4.1（本地副本滞后，另有 CRLF/LF 差异）。12-09 第 74 轮记的“listing 已指 v1.4.1”是当时快照，未覆盖当晚合并的 #22075。
+- **工作区状态**：存在未提交的 0.3.0-rc.1 选择器修复（`src/client.js` / `lib/client.js` / `test/client-visual.test.mjs`；`[class*="_markdown_"]` → `[class*="_markdown"]:not(svg)`）。`node scripts/build.mjs` 后 lib/src 同步；`node --test test/*.test.mjs` **214/214** 通过；`npm pack` **66 文件 / 1,935,336 B / unpacked 3,082,425 B**。未提交、未安装到 profile、未发版；上一条“修复方向待 Boss 拍板”仍是流程状态。
+- **动作**：刷新 `HANDOFF.md` 至 1.4.2 + rc1 结论 + 工作区状态；本条仅追加日志，不改源码、不 push。
