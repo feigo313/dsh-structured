@@ -1013,6 +1013,20 @@
 - **发布**：远端 main `a9781558`（API 推送，两跳：969e0708 → a9781558），CI `48325647407`(`969e0708`) 与 `48326286276`(`a9781558`) 均 success；tag `v1.4.2`（annotated `0875737d` → `a9781558`）；Release 资产 `dsh-structured-1.4.2.tgz` **1,935,289 B** / sha256 `277a57e2…`；npm `dist-tags.latest = 1.4.2`（上传后约 8 分钟才在 registry 可见，期间 E404 属传播延迟）；**npm 重建的 tarball 与 Release 资产逐字节相同**（同 sha256）；市场 PR **#22075**（v1.4.1→v1.4.2，OPEN）；desktop profile 已装 1.4.2（备份 package.json / pnpm-lock.yaml 后缀 .bak-pre-142-*）。
 - **待生效**：desktop 当前进程仍加载 1.4.1 bundle，需重载应用后新规则才生效（本轮未重启，Boss 决定时机）。
 
+## 2026-12-10 · 第 75 轮（每日巡检；**有变化**：市场合并，三端齐平）
+
+- **DSH 版本检查**：npm `@deepseek-ai/dsh` dist-tags latest/next `0.2.2-rc.5`、alpha `0.2.3-alpha.4`；无新正式版，不触发适配。
+- **issue 水位**：open issue **0**、open repo PR **0**。
+- **线上快照**：CI 最新 `48329023612` success（head `f2e44ca`）；npm latest `1.4.2`；Release v1.4.2 资产 1,935,289 B（下载 **6**）；**市场 PR #22075 已 MERGED（mergedBy=fkysly）**，上游 listing tarball 已指 `v1.4.2` → GitHub / npm / 市场三端齐平（12-09 发布时市场仍停在 v1.4.1）。
+- **本轮动作**：只读抓取 + 版本检查；无代码改动，无 issue 处理；追加本日志并本地 commit（不 push）。
+
+## 2026-12-11 · 第 76 轮（每日巡检；无变化）
+
+- **DSH 版本检查**：latest/next `0.2.2-rc.5`、alpha `0.2.3-alpha.4`；无新正式版，不触发适配。
+- **issue 水位**：open issue **0**、open repo PR **0**（与 12-10 一致）。
+- **线上快照**：CI 最新 `48329023612` success（head `f2e44ca`，无新运行）；npm latest `1.4.2`；Release v1.4.2 资产 1,935,289 B（下载 **6 → 14**）；市场 listing 仍指 `v1.4.2`，无新的 dsh-structured 市场 PR。
+- **本轮动作**：只读抓取 + 版本检查；唯一变化是 Release 下载数增长；追加本日志并本地 commit（不 push）。
+
 ## 2026-12-08 · 1.4.0 / 1.4.1 发布（接手被归档会话的本地日志更新）
 
 - **发布事实（现查验证）**：远端 main `36811e2`（release: 1.4.1），父 `ab3a8bb`（docs: point marketplace at v1.4.0）；tag `v1.4.0` / `v1.4.1` 远端均存在；npm dist-tags.latest `1.4.1`；Release v1.4.1 资产 `dsh-structured-1.4.1.tgz` **1,929,825 B**（下载 **1**）、v1.4.0 资产 **1,927,531 B**（下载 **1**）；CI 最近三次 `47999983535`(`36811e2`) / `47992204883`(`ab3a8bb`) / `47991369635`(`4f22e12`) 全 success；profile `desktop` 已装 **1.4.1**。
@@ -1040,3 +1054,92 @@
 - **合并归因**：Boss 12-08 21:22 授权「市场 可以合并一下」；本会话以 feigo313 账号尝试 gh pr merge（merge / squash）均报 `does not have the correct permissions to execute MergePullRequest`，仓库 viewerPermission=READ，本会话未执行合并；随后由有权限方完成合并（现查状态为准）。
 - **本地状态**：HEAD `e1a43be`，`main...origin/main` ahead 4 / behind 2（本地日志与施工补记提交、远端 API 建提交 SHA 分叉，树等价，不 force push）；本轮仅追加日志并本地 commit，未 push。
 
+## 2026-12-12 · 第 77 轮（每日巡检；无变化）
+
+- **触发**：12-12 10:00 定时巡检触发；实际现查 10:36 +08。零信任三态判定沿用前轮；无新增可复现对象，不改源码。
+- **issue 水位**：open issue **0**（#1/#2/#4/#5/#6 全 CLOSED）、open repo PR **0**（仅 #3 MERGED）。与第 76 轮一致，无新增 issue/PR，无分诊与 structured-test 复现对象。
+- **线上快照（现查）**：远端 main `f2e44ca`；本地 HEAD `0c20328`，ahead 11 / behind 5，git status 干净，树不等（本地多出第 74/75/76 轮日志提交，远端多出 1.4.2 三提交 `969e070`/`a978155`/`f2e44ca`；不 force push）；CI 最新 `48329023612` success（head `f2e44ca`，与第 76 轮同，无新 run）；npm latest `1.4.2`（shasum `22eb33b1…`）；Release v1.4.2 资产 1,935,289 B / sha256 `277a57e2…`（下载 **19**，第 76 轮 14），非 draft / 非 prerelease；tag `v1.4.2`。三端版本沿用第 75 轮 v1.4.2 齐平，本轮无新发布。
+- **DSH 版本检查（Boss 12-06 指令）**：npm `@deepseek-ai/dsh` dist-tags latest/next `0.2.2-rc.5`（本机已装同版），**alpha 由第 74 轮的 `0.2.3-alpha.4` 变为 `0.3.0-alpha.1`** —— 属 0.3.0 预发布 alpha，非新正式版（latest 未动）；package.json `dshReleases` 已登记 `0.3.0-rc.1: compatible`，同 major 线更早的 alpha 天然落在 `engines.dsh` 范围内。**不触发兼容适配、不改 dshReleases、不发版**；仅记录，若后续出现正式版 / rc 推进再按 `docs/MAINTENANCE-DSH-0.2.3-ALPHA.md` 清单评估。
+- **本地未推 commit 状态**：HEAD `0c20328` 与远端 `f2e44ca` ahead 11 / behind 5，工作区干净；真实内容差为 `docs/MAINTENANCE-LOG.md`（本地独有第 74/75/76 轮日志）与 `marketplace/data/plugins/feigo313__dsh-structured.yml`（行尾 CRLF/LF，7 行，内容等价）。全部未 push，需 Boss 明确同意 + consent token；本轮不自行推断授权。
+- **本轮动作**：只读抓取 + 版本检查；与第 76 轮相比仅 DSH alpha 号变化与 Release 下载数 14→19，无新增项；追加本日志并本地 commit，**未** push / tag / Release / npm publish / 市场 PR 修改。
+
+## 2026-12-13 · 第 78 轮（每日巡检：无变化）
+
+- **触发**：schedule-40afefa0 定时巡检；线上快照 2026-12-13 14:46 +08。
+- **issue 水位**：全 6 条均 CLOSED → open issue 0；PR #3 MERGED → open PR 0；CI 最新 run `48329023612` success（head `f2e44ca`），无新 run。
+- **npm**：dsh-structured dist-tags.latest `1.4.2`；`@deepseek-ai/dsh` dist-tags latest `0.2.2-rc.5`（本机已装同版）、alpha `0.3.0-alpha.1`、next `0.3.0-rc.1`。alpha/next 均 0.3.0 预发布、latest 未动，不触发 0.2.3 正式版兼容适配，不改 dshReleases。
+- **Release**：v1.4.2（published 2026-12-09T14:39:18Z，非 draft/非 prerelease），资产 `dsh-structured-1.4.2.tgz` 1,935,289 B，digest `sha256:277a57e21e8ac089ab7f048dc2676e702d32248feee6148d89fd12c21e5f1b8b`，下载 19→25。
+- **git**：本地 `fce2001`（第 77 轮日志已提交），origin/main `f2e44ca`；ahead 12 / behind 5，status 干净。不 push（需 Boss 同意 + consent token）。
+- **判定**：相对第 77 轮仅 Release 下载数 19→25，无新增 issue/PR/run/npm 变化 → 「无变化」，仅记录。
+
+## 2026-12-13 · DSH 0.3.0-rc.1 兼容性评估（Boss 指令）
+
+- **触发**：Boss 指令「dsh 放出了0.3.0 rc1 看看我们的插件 是否需要更新」。npm dist-tags：latest 仍 `0.2.2-rc.5`（本机已装同版），`0.3.0-rc.1` 挂 next 标签，属 0.3.0 预发布。
+- **方法**：下载 `@deepseek-ai/dsh@0.3.0-rc.1` 与 `0.2.2-rc.5` tarball 到 `.tools/dsh-rc1-probe/`（已 gitignore）逐面对比，核 rc1 内置升级指南、依赖版本与 DOM/服务契约。
+- **结论：插件无需更新，rc.1 评估为可兼容**：
+  - 兼容声明早已覆盖：engines.dsh `>=0.1.7-rc.2 <0.4.0-0`（0fd1e4a，2026-10-24），dshReleases 已登记 `0.3.0-rc.1: compatible`（package.json:59）；rc.1 落在范围内，无需新增条目。
+  - 移除面未命中：升级指南 v0.3.0-alpha.1 仅移除 `dsh-client-ui-rewind`/`ctx.rewind`，本插件 src 零引用；只用 systemPrompt.section + `@deepseek-ai/dsh-client-ui-primitives` + /structured 命令，不碰 agent-loop 工厂（v0.2.3-alpha.4 的 ctx.agents 变更也不涉及）。
+  - Cordis 4.1.0→4.2.0：`cannot get property "slots" without inject` 拦截语义不变（4.2.0 由 new Error 改 createAccessError，消息一致）；本插件 inject: [] 且从不裸读 ctx.slots（1.3.5 教训已固化），不受影响。
+  - 客户端面：cordis-client-runner rc1/rc5 client.js diff 1583 行集中在 locale/sessions/fork 类型面（fork 增 `origin:'side'`、SlotComponent 签名收紧），不涉及本插件依赖的 DOM 探测锚（data-streaming / data-chat-running / [class*="_markdown_"]）与 slots 注入；md-code-block / fenceSeat 渲染锚在 dsh-web-app 渲染层，不在 runner/cordis 包内。
+  - schemastery rc.5 `~3.19.0` → rc.1 `~3.20.0`：本插件 peer `^3.18.0` 向上兼容。
+- **观察点（不阻塞）**：rc.1 未上 latest；正式 0.3.0 发 latest 时装一次 rc.1 做客户端冒烟（重点验证 dsh-web-app 渲染层 fenceSeat 是否仍包裹 persona 块）。
+- **动作**：只读评估；不改源码、不加 dshReleases（已登记）、不发版，仅记录本条。
+
+## 2026-12-13 · 第 79 轮（每日巡检：无变化）
+
+- **触发**：schedule-40afefa0 定时巡检；线上快照 2026-12-13 15:41 +08。
+- **issue 水位**：6 条 issue 全 CLOSED → open issue 0；PR #3 MERGED → open PR 0；CI 最新 run `48329023612` success（head `f2e44ca`），无新 run。
+- **npm**：dsh-structured dist-tags.latest `1.4.2`；`@deepseek-ai/dsh` dist-tags latest `0.2.2-rc.5`（本机已装同版）、alpha `0.3.0-alpha.1`（2026-12-11）、next `0.3.0-rc.1`（2026-12-12）。alpha/next 均 0.3.0 预发布、latest 未动，不触发正式版兼容适配，不改 dshReleases（rc.1 兼容评估已于同日完成，见上一条）。
+- **Release**：v1.4.2 资产下载 25→**25**（本轮现查不变；jq 用 download_count 字段，downloads 字段为 null 勿再引用），v1.4.1 下载 9。
+- **git**：本地 `84da7fd`（rc.1 评估日志已提交），origin/main `f2e44ca`；ahead 14 / behind 5，status 干净。fetch 时 v1.1.7/v1.2.1/v1.2.2 本地 tag 与远端同指纹冲突拒绝（would clobber，非异常）。不 push（需 Boss 同意 + consent token）。
+- **判定**：相对第 78 轮各项均不变（Release 下载 25 持平、无新 issue/PR/run/npm 变化）→ 「无变化」，仅记录。
+- **本轮动作**：只读抓取 + 版本检查；追加本日志并本地 commit，**未** push / tag / Release / npm publish / 市场 PR 修改。
+
+
+## 2026-12-13 · 0.3.0-rc.1 兼容全量复扫（Boss 指令）
+
+- **触发**：Boss 指令「全量扫一下我们的插件项目代码 确认是否适配 dsh 新版 0.3.0 rc1」——对同日「0.3.0-rc.1 兼容性评估」的全量复核，重点补代码级逐项核对与测试复跑。
+- **结论：适配，无需改代码**。逐项证据：
+  - 声明面：engines.dsh `>=0.1.7-rc.2 <0.4.0-0 || >=0.2.1-rc.0 <0.2.2` 覆盖 0.3.0-rc.1；dshReleases 已登记 `0.3.0-rc.1: compatible`（package.json:59）。rc1 装配门禁 `evaluatePluginCompatibility`（dsh-app-boot rc1 lib/index.js:8022）按 engines/DSH peer + 精确豁免判定，本插件要求满足、不需豁免。
+  - 宿主服务面：rc1 capability-seams 文档仍列 `ctx.systemPrompt`（core，:898）与 `ctx.commands`（core，:903）。插件 7 处 section 注册全部 try/catch 包裹（fail-open），`getSectionOrder` 可选链 + fallback 9900（src/index.js:835-842）；`/structured` 注册失败只降级命令（src/index.js:1059-1096）。
+  - cordis 4.1.0→4.2.0：`cannot get property "X" without inject` 消息逐字一致（4.1.0 index.js:1257 new Error → 4.2.0 index.js:1114 createAccessError）；插件 inject:['systemPrompt']（src/index.js:32）语义不受影响。
+  - schemastery 3.19.0→3.20.0：peer `^3.18.0` 向上覆盖；Config 全为 Schema.object/boolean/string/number + `.default().description()`，volatile/get 有防御包装（src/index.js:50-53）。
+  - 移除面：src 零引用 `ctx.rewind` / `dsh-client-ui-rewind` / `ctx.agents` / agent-loop 工厂（v0.3.0-alpha.1 升级指南移除面不命中）。
+  - 客户端面：rc1 `@deepseek-ai/dsh-client-modules@0.3.0-rc.1` 仍定义 `window.__ModuleLoader__={load({id,factory})…}`（src/client.js:11 所用契约原样）；rc1 dsh-web-app 装配单仍含 dsh-client-modules（cordis.patch.yml:251）与 dsh-client-ui-settings（:384）；rc1 dsh-client-ui-renderer 的 dsh.client manifest 形态 {platform,inject,immediately} 未变。
+  - 测试：`node scripts/build.mjs` 由 src 重建 lib 后 git status 干净（lib 与 src 同步）；`node --test test/*.test.mjs` **214/214 通过**（2.2s，bundled node v24.21.0）。
+- **宿主现状（app.asar 解析实测）**：已装 desktop = dsh-desktop **0.2.2-rc.5**（内嵌 @deepseek-ai/dsh@0.2.2-rc.5 + cordis 4.1.0 + schemastery 3.19.0）；0.3.0-rc.1 仅在 npm next（12-12 发布），latest 仍 0.2.2-rc.5。desktop profile 装 dsh-structured 1.4.2（file:tgz，sha256 277a57e2… 与 Release 资产一致）。
+- **遗留（不阻塞）**：① rc1 实机客户端冒烟未做（重点 dsh-web-app 渲染层 fenceSeat 是否仍包裹 persona 块）——待 0.3.0 上 latest 或 Boss 升 rc1 桌面时补；② MAINTENANCE.md:129 P2：测试 profile 实测后给 dshReleases 补 0.3.0 正式版条目；③ rc1 CLI engines 要求 node ^24.22.3||>=26.13.1，bundled runtime 为 v24.21.0（advisory，桌面自带 node，插件 engines.node>=22 不受影响）。
+- **git**：HEAD `5ddc5db`，ahead 15 / behind 5，干净。本条本地 commit，**未** push。
+
+## 2026-12-13 · 0.3.0-rc.1 兼容复核（换模型全量重跑，修正同日两条结论）
+
+- **触发**：Boss 不采信 qwen4 会话结论，切 3.8 flash 全量重跑。本轮不复用上一条证据，全部独立取数；关键补差＝渲染层产物级 A/B（此前两条只比对了 runner/cordis/依赖，未比对 web shell）。
+- **修正：发现一处真实不兼容（客户端半区，仅 0.3.0 线触发）**：
+  - rc5 DOM 消息根 class = `_markdown_<hash>_<n>`（wf 巨石 bundle，asar 内 dsh-web-frontend 实测 44 处）；rc1 渲染层组件化（wf 变 460KB 壳 + dsh-client-web/dsh-timeline/dsh-client-ui-primitives），CSS module 命名改为 `<scope>_<local>`：消息根 class 实为 `G5Nw3G_markdown`（primitives@rc1 `className:clsx(MarkdownText_module_css_default.markdown…)` 实证）。
+  - 插件 `[class*="_markdown_"]`（带尾下划线）在 rc1 上零命中：decorate() 3985-3987、markScopes() 1940-1941、CSS ~40 条全键在此 → **rc1 宿主上视觉层皮肤与 persona 卡静默失效**（fail-open 不崩、注入/开关/配置页不受影响）。
+  - 旁证：插件 `[class*="_fenceSeat"]`（无尾下划线）恰好仍能命中 rc1 的 `G5Nw3G_fenceSeat`——反证尾下划线是失配根因。
+- **复核成立（宿主半区全过，独立证据）**：
+  - rc1 装配门禁实测为 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`（rc1 dsh-app-boot lib/index.js satisfies() 函数体）→ `engines.dsh ">=0.1.7-rc.2 <0.4.0-0"` 对 0.3.0-rc.1 判满足；dshReleases 已登记 compatible（package.json:59）。
+  - cordis 4.2.0 inject 拦截消息与 4.1.0 逐字一致（`cannot get property "X" without inject`，4.2.0 lib/index.js:1114）；schemastery 3.20.0 落 peer `^3.18.0` 内。
+  - `window.__ModuleLoader__.load({id,factory})`：rc1 dsh-client-modules 照常定义；client-ui-settings 仍在 rc1 web-app 装配单（cordis.patch.yml:384）；primitives@rc1 照常 export Switch/SegmentedControl（client.js）→ 配置页不受影响。
+  - `data-streaming`/`data-chat-running`：dsh-client-ui-chat@rc1 client.js 照常发出（4/1，与 rc5 计数一致）→ 流式完成判定不炸；`.md-code-block` 仍在 primitives@rc1（11 处）。
+  - 移除面（ctx.rewind/ctx.agents/agent-loop）src 零引用，维持前判。
+- **修复方向（待 Boss 拍板，进 1.4.3 队列）**：把选择器 `[class*="_markdown_"]` 统一改为 `[class*="_markdown"]`（去尾下划线：rc5 `_markdown_1wejo_28` 与 rc1 `G5Nw3G_markdown` 同时命中，与 fenceSeat 选择器同构）；可再并 `timeline-markdown`（rc1 timeline 稳定 class）兜底。改动全在 src/client.js 选择器与 CSS 常量，需同步 lib 重建与 style-gate 复跑。
+- **影响窗口**：现装 desktop 0.2.2-rc.5 一切照旧；失配只在升级到 0.3.0 线（desktop 或 web selfhost）且未发修复版时出现。npm `0.3.0-rc.1` 仍挂 next、latest 未动。
+- **测试**：build + `node --test` 214/214 复跑通过（5.5s，bundled node v24.21.0）；重建后 git 无 diff（lib/src 同步）。
+- **动作**：仅本条更正日志 + 本地 commit；不改代码（先报后做）。前两条（84da7fd、20a8f25、5ddc5db 链上）结论以本条为准修正。
+
+## 2026-12-13 · 记忆同步（HANDOFF 刷新；市场版本核正）
+
+- **触发**：Boss 要求查看项目日志并更新项目记忆。
+- **市场核正**：上游 listing 实为 **v1.4.2**（PR #22075 **MERGED**，2026-12-09T16:28:40Z，tarball 已核为 https://github.com/feigo313/dsh-structured/releases/download/v1.4.2/dsh-structured-1.4.2.tgz）；本仓 `marketplace/data/plugins/feigo313__dsh-structured.yml` 仍写 v1.4.1（本地副本滞后，另有 CRLF/LF 差异）。12-09 第 74 轮记的“listing 已指 v1.4.1”是当时快照，未覆盖当晚合并的 #22075。
+- **工作区状态**：存在未提交的 0.3.0-rc.1 选择器修复（`src/client.js` / `lib/client.js` / `test/client-visual.test.mjs`；`[class*="_markdown_"]` → `[class*="_markdown"]:not(svg)`）。`node scripts/build.mjs` 后 lib/src 同步；`node --test test/*.test.mjs` **214/214** 通过；`npm pack` **66 文件 / 1,935,336 B / unpacked 3,082,425 B**。未提交、未安装到 profile、未发版；上一条“修复方向待 Boss 拍板”仍是流程状态。
+- **动作**：刷新 `HANDOFF.md` 至 1.4.2 + rc1 结论 + 工作区状态；本条仅追加日志，不改源码、不 push。
+
+## 2026-12-13 · 1.4.3 发布（DSH 0.3.0-rc.1 客户端选择器修复；Boss 批准三端齐发）
+
+- **触发**：Boss 确认审计无问题后授权 push（原话（m06971 paraphrased）：「审计也做过如果没有问题 则可以安排push」；随后（m06976 paraphrased）「版本号只更新小版本」→ bump 1.4.2→1.4.3）。consent token 已按流程写入 `~/.zcode/push-consent`。
+- **内容**：客户端半区 62 处 `[class*="_markdown_"]` 全部放宽为 `[class*="_markdown"]`（rc5 尾下划线 / rc1 `G5Nw3G_markdown` 双形态命中）；12 处独立命中位置加 `:not(svg)` 防 rc1 FileTypeIcon（`yX2x5q_markdown`）误伤；后代选择器与 `closest()` 同步。证据链：src/client.js:1740-1792 CSS、:3772-3935 JS、test/client-visual.test.mjs 20 行 mock 对齐。
+- **验证**：linkedom 双形态探针 rc5/rc1 容器均命中、SVG 排除；`node scripts/build.mjs` 通过（lib/client.js 328144B）；`node --test test/*.test.mjs` **214/214**；diff 108+/108-。
+- **版本**：package.json 1.4.2→**1.4.3**；CHANGELOG 双语新增 1.4.3 段；README.md / README.zh.md:333 指针 1.4.2→1.4.3；本条 + HANDOFF.md 记忆同步。
+- **三端**（以本轮回报现查为准）：① GitHub main + tag `v1.4.3` + Release 资产 `dsh-structured-1.4.3.tgz`；② npm `dsh-structured@1.4.3` latest；③ 市场 PR 改 tarball 行指 v1.4.3。

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.3 — 2026-12-13
+
+**English**
+- **DSH 0.3.0-rc.1 compatibility (client half)**: host renamed markdown container classes from `_markdown_<hash>_<n>` to `<scope>_<local>` (e.g. `G5Nw3G_markdown`), so all 62 `[class*="_markdown_"]` selectors silently missed and the visual skin + persona cards went dark on the 0.3.0 line (fail-open: no crash, injection/toggle/config page unaffected).
+- **Fix**: every selector is now `[class*="_markdown"]`, which matches both the rc5 tail-underscore form and the rc1 scope-first form; the 12 standalone selector positions carry `:not(svg)` to exclude rc1's FileTypeIcon class `yX2x5q_markdown`; descendant selectors (`p`, `h2`, `table`, `.md-code-block`, …) need no guard since SVG has no such descendants. `closest()` calls updated the same way.
+- **Verbatim**: `[class*="_fenceSeat"]` still matches rc1 (`G5Nw3G_fenceSeat`); the `.md-code-block` literal fallback in the code-block selector keeps working on rc1, so `[class*="_codeBlock"]` was left unchanged.
+- **Regression**: 214/214 tests pass; `test/client-visual.test.mjs` fake-root fixtures aligned to the new selector; linkedom dual-form probe verified rc5 `(._markdown_abc123_1)` and rc1 `(G5Nw3G_markdown)` both match, SVG excluded.
+
+### 中文
+- **DSH 0.3.0-rc.1 兼容（客户端半区）**：宿主把 Markdown 容器类名从 `_markdown_<hash>_<n>` 改成 `<scope>_<local>`（实测 `G5Nw3G_markdown`），插件 62 处 `[class*="_markdown_"]` 在 0.3.0 线全部扑空，皮肤与人格卡静默失效（不崩，注入/开关/配置页不受影响）。
+- **修复**：选择器统一放宽为 `[class*="_markdown"]`，rc5 尾下划线形态与 rc1 前缀形态同时命中；12 处独立命中位置加 `:not(svg)` 排除 rc1 文件图标类 `yX2x5q_markdown`；后代选择器（p / h2 / table / .md-code-block 等）无需守卫；`closest()` 同步改写。
+- **保守项**：`[class*="_fenceSeat"]` 在 rc1 仍命中（`G5Nw3G_fenceSeat`）；代码块选择器的 `.md-code-block` 字面量兜底在 rc1 有效，`[class*="_codeBlock"]` 保持原样。
+- **回归**：214/214 通过；`test/client-visual.test.mjs` mock 与新选择器对齐；linkedom 双形态探针验证 rc5 与 rc1 容器均命中、SVG 被排除。
+
 ## 1.4.2 — 2026-12-09
 
 **English**
