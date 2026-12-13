@@ -1063,3 +1063,12 @@
 - **本地未推 commit 状态**：HEAD `0c20328` 与远端 `f2e44ca` ahead 11 / behind 5，工作区干净；真实内容差为 `docs/MAINTENANCE-LOG.md`（本地独有第 74/75/76 轮日志）与 `marketplace/data/plugins/feigo313__dsh-structured.yml`（行尾 CRLF/LF，7 行，内容等价）。全部未 push，需 Boss 明确同意 + consent token；本轮不自行推断授权。
 - **本轮动作**：只读抓取 + 版本检查；与第 76 轮相比仅 DSH alpha 号变化与 Release 下载数 14→19，无新增项；追加本日志并本地 commit，**未** push / tag / Release / npm publish / 市场 PR 修改。
 
+## 2026-12-13 · 第 78 轮（每日巡检：无变化）
+
+- **触发**：schedule-40afefa0 定时巡检；线上快照 2026-12-13 14:46 +08。
+- **issue 水位**：全 6 条均 CLOSED → open issue 0；PR #3 MERGED → open PR 0；CI 最新 run `48329023612` success（head `f2e44ca`），无新 run。
+- **npm**：dsh-structured dist-tags.latest `1.4.2`；`@deepseek-ai/dsh` dist-tags latest `0.2.2-rc.5`（本机已装同版）、alpha `0.3.0-alpha.1`、next `0.3.0-rc.1`。alpha/next 均 0.3.0 预发布、latest 未动，不触发 0.2.3 正式版兼容适配，不改 dshReleases。
+- **Release**：v1.4.2（published 2026-12-09T14:39:18Z，非 draft/非 prerelease），资产 `dsh-structured-1.4.2.tgz` 1,935,289 B，digest `sha256:277a57e21e8ac089ab7f048dc2676e702d32248feee6148d89fd12c21e5f1b8b`，下载 19→25。
+- **git**：本地 `fce2001`（第 77 轮日志已提交），origin/main `f2e44ca`；ahead 12 / behind 5，status 干净。不 push（需 Boss 同意 + consent token）。
+- **判定**：相对第 77 轮仅 Release 下载数 19→25，无新增 issue/PR/run/npm 变化 → 「无变化」，仅记录。
+
