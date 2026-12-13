@@ -1095,3 +1095,18 @@
 - **判定**：相对第 78 轮各项均不变（Release 下载 25 持平、无新 issue/PR/run/npm 变化）→ 「无变化」，仅记录。
 - **本轮动作**：只读抓取 + 版本检查；追加本日志并本地 commit，**未** push / tag / Release / npm publish / 市场 PR 修改。
 
+
+## 2026-12-13 · 0.3.0-rc.1 兼容全量复扫（Boss 指令）
+
+- **触发**：Boss 指令「全量扫一下我们的插件项目代码 确认是否适配 dsh 新版 0.3.0 rc1」——对同日「0.3.0-rc.1 兼容性评估」的全量复核，重点补代码级逐项核对与测试复跑。
+- **结论：适配，无需改代码**。逐项证据：
+  - 声明面：engines.dsh `>=0.1.7-rc.2 <0.4.0-0 || >=0.2.1-rc.0 <0.2.2` 覆盖 0.3.0-rc.1；dshReleases 已登记 `0.3.0-rc.1: compatible`（package.json:59）。rc1 装配门禁 `evaluatePluginCompatibility`（dsh-app-boot rc1 lib/index.js:8022）按 engines/DSH peer + 精确豁免判定，本插件要求满足、不需豁免。
+  - 宿主服务面：rc1 capability-seams 文档仍列 `ctx.systemPrompt`（core，:898）与 `ctx.commands`（core，:903）。插件 7 处 section 注册全部 try/catch 包裹（fail-open），`getSectionOrder` 可选链 + fallback 9900（src/index.js:835-842）；`/structured` 注册失败只降级命令（src/index.js:1059-1096）。
+  - cordis 4.1.0→4.2.0：`cannot get property "X" without inject` 消息逐字一致（4.1.0 index.js:1257 new Error → 4.2.0 index.js:1114 createAccessError）；插件 inject:['systemPrompt']（src/index.js:32）语义不受影响。
+  - schemastery 3.19.0→3.20.0：peer `^3.18.0` 向上覆盖；Config 全为 Schema.object/boolean/string/number + `.default().description()`，volatile/get 有防御包装（src/index.js:50-53）。
+  - 移除面：src 零引用 `ctx.rewind` / `dsh-client-ui-rewind` / `ctx.agents` / agent-loop 工厂（v0.3.0-alpha.1 升级指南移除面不命中）。
+  - 客户端面：rc1 `@deepseek-ai/dsh-client-modules@0.3.0-rc.1` 仍定义 `window.__ModuleLoader__={load({id,factory})…}`（src/client.js:11 所用契约原样）；rc1 dsh-web-app 装配单仍含 dsh-client-modules（cordis.patch.yml:251）与 dsh-client-ui-settings（:384）；rc1 dsh-client-ui-renderer 的 dsh.client manifest 形态 {platform,inject,immediately} 未变。
+  - 测试：`node scripts/build.mjs` 由 src 重建 lib 后 git status 干净（lib 与 src 同步）；`node --test test/*.test.mjs` **214/214 通过**（2.2s，bundled node v24.21.0）。
+- **宿主现状（app.asar 解析实测）**：已装 desktop = dsh-desktop **0.2.2-rc.5**（内嵌 @deepseek-ai/dsh@0.2.2-rc.5 + cordis 4.1.0 + schemastery 3.19.0）；0.3.0-rc.1 仅在 npm next（12-12 发布），latest 仍 0.2.2-rc.5。desktop profile 装 dsh-structured 1.4.2（file:tgz，sha256 277a57e2… 与 Release 资产一致）。
+- **遗留（不阻塞）**：① rc1 实机客户端冒烟未做（重点 dsh-web-app 渲染层 fenceSeat 是否仍包裹 persona 块）——待 0.3.0 上 latest 或 Boss 升 rc1 桌面时补；② MAINTENANCE.md:129 P2：测试 profile 实测后给 dshReleases 补 0.3.0 正式版条目；③ rc1 CLI engines 要求 node ^24.22.3||>=26.13.1，bundled runtime 为 v24.21.0（advisory，桌面自带 node，插件 engines.node>=22 不受影响）。
+- **git**：HEAD `5ddc5db`，ahead 15 / behind 5，干净。本条本地 commit，**未** push。
