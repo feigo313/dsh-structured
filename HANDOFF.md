@@ -1,8 +1,8 @@
-# 交接：dsh-structured（2026-12-13 记忆同步：1.4.2 已发布；DSH 0.3.0-rc.1 客户端选择器修复在工作区未提交）
+# 交接：dsh-structured（2026-12-13 记忆同步：1.4.3 已发布——DSH 0.3.0-rc.1 客户端选择器修复三端上线）
 
 > 这是**唯一可信起点**。旧会话因上下文过大归档；本文件把项目全量口径、当前状态、待办与踩坑一次写完。新会话请先读完本文件再动手。
 >
-> 本次同步口径：发布态以 1.4.2 为准；HANDOFF 最后更新于 2026-12-13。**工作区存在未提交的 0.3.0-rc.1 选择器修复**（见 §3.3），不要把它当成已发布内容。
+> 本次同步口径：发布态以 1.4.3 为准（rc1 选择器修复已三端发布）；HANDOFF 最后更新于 2026-12-13。
 
 ---
 
@@ -58,7 +58,7 @@
 
 ### 3.3 工作区未提交改动（rc1 选择器修复进行中，截至 2026-12-13 18:0x）
 
-- **改动文件（3 个）**：`src/client.js`、`lib/client.js`、`test/client-visual.test.mjs`（各约 98 / 98 / 20 行变更）。内容即 §3.2 的修复：CSS 与 JS 中 `[class*="_markdown_"]` → `[class*="_markdown"]:not(svg)`；测试 mock 同步到新选择器。
+- **改动文件（3 个）**：`src/client.js`、`lib/client.js`、`test/client-visual.test.mjs`（各约 98 / 98 / 20 行变更）。内容即 §3.2 的修复：CSS 与 JS 中 `[class*="_markdown_"]` → `[class*="_markdown"]`（独立命中位置加 `:not(svg)`）；测试 mock 同步到新选择器。**已于 2026-12-13 随 1.4.3 提交并三端发布**。
 - **验证**：`node scripts/build.mjs` 重建后 `lib` 与 `src` 同步；`node --test test/*.test.mjs` **214/214 通过**（约 5.1s）；`npm pack --json --ignore-scripts` 当前 **66 文件 / 1,935,336 B / unpacked 3,082,425 B / shasum `65f1bed9…`**（比 1.4.2 发布资产大 47 B，在基线 ±16 KB 内）；根目录 `dsh-structured-1.4.2.tgz` 已于 18:02 用该状态重打包（**不是**已发布的 1.4.2 资产）。
 - **未做**：未提交、未改版本号/CHANGELOG、未安装到 desktop profile、未跑 style-gate、未发版。`docs/MAINTENANCE-LOG.md` 末条仍写“修复方向（待 Boss 拍板）”，工作区实现是在该日志之后发生的。
 - **风险**：尚无专门针对 rc1 真实 class（`G5Nw3G_markdown`）的回归断言；`.tmp/rc1-selector-probe.mjs` 只是探针。发 1.4.3 前建议补一条 fixture/测试，并跑 style-gate。
@@ -117,7 +117,7 @@ node .tools/market-XXX.mjs     # fork 同步 → 改 tarball 行 → 提交 → 
 
 ## 7. 待办队列
 
-1. **1.4.3（rc1 选择器修复）**：工作区已有实现（§3.3），等 Boss 拍板后补 rc1 回归测试、跑 style-gate、改版本/CHANGELOG、按三端发布。发布前不要把它当已完成。
+1. **1.4.3（rc1 选择器修复）**：✅ 已完成——Boss 于 2026-12-13 批准（审计通过），bump 1.4.3、CHANGELOG/README 双语指针、MAINTENANCE-LOG 补记、214/214、三端齐发。
 2. **市场副本同步**：上游 listing 已是 v1.4.2；本仓 `marketplace/...yml` 仍写 v1.4.1 且行尾与上游有差异。发布 1.4.3 时同步本地副本并开新 PR；平时以 `gh api` 读上游为准，不要据本地副本判断市场版本。
 3. **rc1 实机冒烟**：等 0.3.0 上 latest 或 Boss 升 rc1 桌面时，重点验证 dsh-web-app 渲染层 `fenceSeat` 是否仍包裹 persona 块，以及 skin/persona 卡在真实 rc1 客户端是否恢复。
 4. **桌面 profile**：当前装已发布 1.4.2（file:tgz，旧选择器）；新版本发布后再 `pnpm add` 并做客户端冒烟。

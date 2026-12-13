@@ -1135,3 +1135,11 @@
 - **市场核正**：上游 listing 实为 **v1.4.2**（PR #22075 **MERGED**，2026-12-09T16:28:40Z，tarball 已核为 https://github.com/feigo313/dsh-structured/releases/download/v1.4.2/dsh-structured-1.4.2.tgz）；本仓 `marketplace/data/plugins/feigo313__dsh-structured.yml` 仍写 v1.4.1（本地副本滞后，另有 CRLF/LF 差异）。12-09 第 74 轮记的“listing 已指 v1.4.1”是当时快照，未覆盖当晚合并的 #22075。
 - **工作区状态**：存在未提交的 0.3.0-rc.1 选择器修复（`src/client.js` / `lib/client.js` / `test/client-visual.test.mjs`；`[class*="_markdown_"]` → `[class*="_markdown"]:not(svg)`）。`node scripts/build.mjs` 后 lib/src 同步；`node --test test/*.test.mjs` **214/214** 通过；`npm pack` **66 文件 / 1,935,336 B / unpacked 3,082,425 B**。未提交、未安装到 profile、未发版；上一条“修复方向待 Boss 拍板”仍是流程状态。
 - **动作**：刷新 `HANDOFF.md` 至 1.4.2 + rc1 结论 + 工作区状态；本条仅追加日志，不改源码、不 push。
+
+## 2026-12-13 · 1.4.3 发布（DSH 0.3.0-rc.1 客户端选择器修复；Boss 批准三端齐发）
+
+- **触发**：Boss 确认审计无问题后授权 push（原话（m06971 paraphrased）：「审计也做过如果没有问题 则可以安排push」；随后（m06976 paraphrased）「版本号只更新小版本」→ bump 1.4.2→1.4.3）。consent token 已按流程写入 `~/.zcode/push-consent`。
+- **内容**：客户端半区 62 处 `[class*="_markdown_"]` 全部放宽为 `[class*="_markdown"]`（rc5 尾下划线 / rc1 `G5Nw3G_markdown` 双形态命中）；12 处独立命中位置加 `:not(svg)` 防 rc1 FileTypeIcon（`yX2x5q_markdown`）误伤；后代选择器与 `closest()` 同步。证据链：src/client.js:1740-1792 CSS、:3772-3935 JS、test/client-visual.test.mjs 20 行 mock 对齐。
+- **验证**：linkedom 双形态探针 rc5/rc1 容器均命中、SVG 排除；`node scripts/build.mjs` 通过（lib/client.js 328144B）；`node --test test/*.test.mjs` **214/214**；diff 108+/108-。
+- **版本**：package.json 1.4.2→**1.4.3**；CHANGELOG 双语新增 1.4.3 段；README.md / README.zh.md:333 指针 1.4.2→1.4.3；本条 + HANDOFF.md 记忆同步。
+- **三端**（以本轮回报现查为准）：① GitHub main + tag `v1.4.3` + Release 资产 `dsh-structured-1.4.3.tgz`；② npm `dsh-structured@1.4.3` latest；③ 市场 PR 改 tarball 行指 v1.4.3。

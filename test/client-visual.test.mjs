@@ -225,7 +225,7 @@ test('v5 skin：结论/表格/代码注入 dss class，状态表标状态单元�
   const table = classElement({ querySelectorAll: (selector) => selector === 'tbody tr' ? [row] : [] })
   const tableRoot = {
     querySelectorAll(selector) {
-      if (selector === '[class*="_markdown_"] table') return [table]
+      if (selector === '[class*="_markdown"] table') return [table]
       return []
     },
   }
@@ -241,21 +241,21 @@ test('v5 skin：结论/表格/代码注入 dss class，状态表标状态单元�
   const longNote = classElement({ textContent: '已完成' })
   const longRow = classElement({ cells: [longCell, longNote], closest: () => null })
   const longTable = classElement({ querySelectorAll: (selector) => selector === 'tbody tr' ? [longRow] : [] })
-  module.__test.decorate({ querySelectorAll: (selector) => selector === '[class*="_markdown_"] table' ? [longTable] : [] })
+  module.__test.decorate({ querySelectorAll: (selector) => selector === '[class*="_markdown"] table' ? [longTable] : [] })
   assert.equal(longCell.attrs.has('data-dsh-structured-col'), false)
   // 3 列「短 / 长正文 / 长状态」：中间明显更长时尾列封顶。
   const h = (text) => classElement({ textContent: text })
   const c = (text) => classElement({ textContent: text })
   const t3row = classElement({ cells: [c('记忆投毒'), c('外部内容写得像资料，我顺手存进记忆文档，之后读回来当既有事实，这是最隐蔽的一条'), c('已补 1：外部内容只能以来源加未验证原文引用留档')], closest: () => null })
   const t3 = classElement({ querySelectorAll: (selector) => selector === 'tbody tr' ? [t3row] : selector === 'thead th' ? [h('漏洞'), h('为什么能绕过'), h('状态')] : [] })
-  module.__test.decorate({ querySelectorAll: (selector) => selector === '[class*="_markdown_"] table' ? [t3] : [] })
+  module.__test.decorate({ querySelectorAll: (selector) => selector === '[class*="_markdown"] table' ? [t3] : [] })
   assert.equal(t3.attrs.get('data-dsh-structured-tail'), 'capped')
   assert.equal(t3row.cells[0].attrs.get('data-dsh-structured-col'), 'narrow')
   // 流式半截表不测量，避免列宽半路跳。
   const streamCell = classElement({ textContent: '短' })
   const streamRow = classElement({ cells: [streamCell], closest: () => null })
   const streamTable = classElement({ closest: (selector) => selector.includes('data-streaming') ? {} : null, querySelectorAll: (selector) => selector === 'tbody tr' ? [streamRow] : [] })
-  module.__test.decorate({ querySelectorAll: (selector) => selector === '[class*="_markdown_"] table' ? [streamTable] : [] })
+  module.__test.decorate({ querySelectorAll: (selector) => selector === '[class*="_markdown"] table' ? [streamTable] : [] })
   assert.equal(streamCell.attrs.has('data-dsh-structured-col'), false)
   assert.equal(statusCell.textContent, '✅ 完成')
 
@@ -264,7 +264,7 @@ test('v5 skin：结论/表格/代码注入 dss class，状态表标状态单元�
   const code = classElement({ querySelector: (selector) => selector === '[data-code-block-banner]' ? banner : null })
   const codeRoot = {
     querySelectorAll(selector) {
-      if (selector === '[class*="_markdown_"] .md-code-block') return [code]
+      if (selector === '[class*="_markdown"] .md-code-block') return [code]
       return []
     },
   }
@@ -318,9 +318,9 @@ test('client：普通状态表仍套插件表格样式并标状态行', () => {
   })
   const root = {
     querySelectorAll(selector) {
-      if (selector === '[class*="_markdown_"] table') return [table]
-      if (selector === '[class*="_markdown_"] tbody tr') return [row]
-      if (selector === '[class*="_markdown_"] table tr') return [row]
+      if (selector === '[class*="_markdown"] table') return [table]
+      if (selector === '[class*="_markdown"] tbody tr') return [row]
+      if (selector === '[class*="_markdown"] table tr') return [row]
       return []
     },
   }
@@ -344,7 +344,7 @@ test('client：GenUI 区域不写入 skip，保持旧行为', () => {
   const root = {
     querySelectorAll(selector) {
       if (selector.includes('.md-code-block')) return [code]
-      if (selector === '[class*="_markdown_"] table') return [table]
+      if (selector === '[class*="_markdown"] table') return [table]
       return []
     },
   }
@@ -363,7 +363,7 @@ test('client：diff 表格不套插件表格样式', () => {
   })
   const root = {
     querySelectorAll(selector) {
-      if (selector === '[class*="_markdown_"] table') return [table]
+      if (selector === '[class*="_markdown"] table') return [table]
       return []
     },
   }

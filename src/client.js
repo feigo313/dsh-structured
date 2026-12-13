@@ -1736,58 +1736,58 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 .dss-scope .dss-persona-prefix{margin:0;color:var(--dss-ink-3);font:var(--dss-code-size)/1.7 var(--dss-mono)}
 .dss-scope .dss-persona-suffix{margin:0;padding-top:8px;border-top:1px dotted var(--dss-line-strong);color:var(--dss-ink);font:13px/1.6 var(--dss-mono);font-weight:600;overflow-wrap:anywhere}
 
-[class*="_markdown_"]{font-size:var(--dss-text-size);line-height:1.7;letter-spacing:.01em;color:var(--dss-ink-2)}
-[class*="_markdown_"] p{margin:.7em 0}
-[class*="_markdown_"] h1,[class*="_markdown_"] h2,[class*="_markdown_"] h3,
-[class*="_markdown_"] h4,[class*="_markdown_"] h5,[class*="_markdown_"] h6{
+[class*="_markdown"]:not(svg){font-size:var(--dss-text-size);line-height:1.7;letter-spacing:.01em;color:var(--dss-ink-2)}
+[class*="_markdown"] p{margin:.7em 0}
+[class*="_markdown"] h1,[class*="_markdown"] h2,[class*="_markdown"] h3,
+[class*="_markdown"] h4,[class*="_markdown"] h5,[class*="_markdown"] h6{
   color:var(--dss-ink);font-family:var(--dss-serif);line-height:1.32;letter-spacing:-.01em;
 }
-[class*="_markdown_"] h1{font-size:calc(var(--dss-text-size) * 26 / 13.5);font-weight:700;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--dss-line)}
-[class*="_markdown_"] h2{font-size:calc(var(--dss-text-size) * 21 / 13.5);font-weight:700;margin:28px 0 10px;padding-left:12px;border-left:3px solid var(--dss-blue)}
-[class*="_markdown_"] h3{font-size:calc(var(--dss-text-size) * 19 / 13.5);font-weight:650;margin:22px 0 8px}
-[class*="_markdown_"] h2[data-dsh-structured-icon]{padding-left:42px;text-indent:-30px}
-[class*="_markdown_"] h3[data-dsh-structured-icon]{padding-left:30px;text-indent:-30px}
-[class*="_markdown_"] h4{font-size:calc(var(--dss-text-size) * 15 / 13.5);font-weight:650;margin:16px 0 6px}
-[class*="_markdown_"] h5,[class*="_markdown_"] h6{font-size:calc(var(--dss-text-size) * 13 / 13.5);font-weight:700;margin:14px 0 6px;color:var(--dss-ink-3);text-transform:uppercase;letter-spacing:.06em}
-[class*="_markdown_"] h2[data-dsh-structured-icon]::before,
-[class*="_markdown_"] h3[data-dsh-structured-icon]::before{
+[class*="_markdown"] h1{font-size:calc(var(--dss-text-size) * 26 / 13.5);font-weight:700;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--dss-line)}
+[class*="_markdown"] h2{font-size:calc(var(--dss-text-size) * 21 / 13.5);font-weight:700;margin:28px 0 10px;padding-left:12px;border-left:3px solid var(--dss-blue)}
+[class*="_markdown"] h3{font-size:calc(var(--dss-text-size) * 19 / 13.5);font-weight:650;margin:22px 0 8px}
+[class*="_markdown"] h2[data-dsh-structured-icon]{padding-left:42px;text-indent:-30px}
+[class*="_markdown"] h3[data-dsh-structured-icon]{padding-left:30px;text-indent:-30px}
+[class*="_markdown"] h4{font-size:calc(var(--dss-text-size) * 15 / 13.5);font-weight:650;margin:16px 0 6px}
+[class*="_markdown"] h5,[class*="_markdown"] h6{font-size:calc(var(--dss-text-size) * 13 / 13.5);font-weight:700;margin:14px 0 6px;color:var(--dss-ink-3);text-transform:uppercase;letter-spacing:.06em}
+[class*="_markdown"] h2[data-dsh-structured-icon]::before,
+[class*="_markdown"] h3[data-dsh-structured-icon]::before{
   content:attr(data-dsh-structured-icon);display:inline-flex;align-items:center;justify-content:center;
   width:22px;height:22px;margin-right:8px;text-indent:0;border-radius:6px;
   background:var(--dss-blue-soft);color:var(--dss-blue-text);font-family:var(--dss-sans);font-size:calc(var(--dss-text-size) * 12 / 13.5);font-weight:700;vertical-align:2px;
 }
-[class*="_markdown_"] strong{font-weight:700;color:var(--dss-ink)}
-[class*="_markdown_"] a{color:var(--dss-blue-text);text-decoration:none;border-bottom:1px solid rgba(37,99,235,.38)}
-[class*="_markdown_"] a:hover{border-bottom-color:var(--dss-blue)}
-[class*="_markdown_"] ul,[class*="_markdown_"] ol{padding-left:1.5em;margin:.6em 0}
-[class*="_markdown_"] li{margin:.28em 0}
-[class*="_markdown_"] li::marker{color:var(--dss-blue-text)}
-[class*="_markdown_"] hr{height:1px;border:0;margin:28px 0;background:linear-gradient(90deg,transparent,var(--dss-line),transparent)}
-[class*="_markdown_"] blockquote:not(.dss-card){
+[class*="_markdown"] strong{font-weight:700;color:var(--dss-ink)}
+[class*="_markdown"] a{color:var(--dss-blue-text);text-decoration:none;border-bottom:1px solid rgba(37,99,235,.38)}
+[class*="_markdown"] a:hover{border-bottom-color:var(--dss-blue)}
+[class*="_markdown"] ul,[class*="_markdown"] ol{padding-left:1.5em;margin:.6em 0}
+[class*="_markdown"] li{margin:.28em 0}
+[class*="_markdown"] li::marker{color:var(--dss-blue-text)}
+[class*="_markdown"] hr{height:1px;border:0;margin:28px 0;background:linear-gradient(90deg,transparent,var(--dss-line),transparent)}
+[class*="_markdown"] blockquote:not(.dss-card){
   margin:14px 0;padding:10px 14px;border-left:3px solid var(--dss-line-strong);
   background:var(--dss-paper-2);border-radius:0 10px 10px 0;color:var(--dss-ink-2);
 }
-[class*="_markdown_"] p[data-dsh-structured-lead="table"]{border:0;padding:0;margin:12px 0 8px;font-size:var(--dss-text-size);color:var(--dss-ink-2)}
-[class*="_markdown_"] p[data-dsh-structured-lead="table"] strong{font-size:var(--dss-text-size);font-weight:650;color:var(--dss-ink)}
-[class*="_markdown_"] :not(pre)>code{
+[class*="_markdown"] p[data-dsh-structured-lead="table"]{border:0;padding:0;margin:12px 0 8px;font-size:var(--dss-text-size);color:var(--dss-ink-2)}
+[class*="_markdown"] p[data-dsh-structured-lead="table"] strong{font-size:var(--dss-text-size);font-weight:650;color:var(--dss-ink)}
+[class*="_markdown"] :not(pre)>code{
   background:var(--dss-paper-2);border:1px solid var(--dss-line);border-radius:6px;
   padding:.12em .38em;font-size:.9em;color:var(--dss-blue-text);overflow-wrap:anywhere;
 }
-[class*="_markdown_"] p[data-dsh-structured-status],[class*="_markdown_"] li[data-dsh-structured-status]{
+[class*="_markdown"] p[data-dsh-structured-status],[class*="_markdown"] li[data-dsh-structured-status]{
   border-left:3px solid var(--dss-blue);background:var(--dss-blue-soft);
   border-radius:0 6px 6px 0;padding:4px 10px;margin:.4em 0;
 }
-[class*="_markdown_"] p[data-dsh-structured-status="success"],[class*="_markdown_"] li[data-dsh-structured-status="success"]{--dss-blue:var(--dss-green);--dss-blue-soft:var(--dss-green-soft)}
-[class*="_markdown_"] p[data-dsh-structured-status="warn"],[class*="_markdown_"] li[data-dsh-structured-status="warn"]{--dss-blue:var(--dss-amber);--dss-blue-soft:var(--dss-amber-soft)}
-[class*="_markdown_"] p[data-dsh-structured-status="error"],[class*="_markdown_"] li[data-dsh-structured-status="error"]{--dss-blue:var(--dss-red);--dss-blue-soft:var(--dss-red-soft)}
+[class*="_markdown"] p[data-dsh-structured-status="success"],[class*="_markdown"] li[data-dsh-structured-status="success"]{--dss-blue:var(--dss-green);--dss-blue-soft:var(--dss-green-soft)}
+[class*="_markdown"] p[data-dsh-structured-status="warn"],[class*="_markdown"] li[data-dsh-structured-status="warn"]{--dss-blue:var(--dss-amber);--dss-blue-soft:var(--dss-amber-soft)}
+[class*="_markdown"] p[data-dsh-structured-status="error"],[class*="_markdown"] li[data-dsh-structured-status="error"]{--dss-blue:var(--dss-red);--dss-blue-soft:var(--dss-red-soft)}
 @media (max-width:720px){
-  [class*="_markdown_"]{font-size:calc(var(--dss-text-size) * 13 / 13.5)}
-  [class*="_markdown_"] h1{font-size:calc(var(--dss-text-size) * 22 / 13.5)}
-  [class*="_markdown_"] h2{font-size:calc(var(--dss-text-size) * 18 / 13.5)}
-  [class*="_markdown_"] .dss-table{font-size:calc(var(--dss-text-size) * 12 / 13.5)}
-  [class*="_markdown_"] .dss-table thead th,[class*="_markdown_"] .dss-table tbody td{padding:8px 10px}
+  [class*="_markdown"]:not(svg){font-size:calc(var(--dss-text-size) * 13 / 13.5)}
+  [class*="_markdown"] h1{font-size:calc(var(--dss-text-size) * 22 / 13.5)}
+  [class*="_markdown"] h2{font-size:calc(var(--dss-text-size) * 18 / 13.5)}
+  [class*="_markdown"] .dss-table{font-size:calc(var(--dss-text-size) * 12 / 13.5)}
+  [class*="_markdown"] .dss-table thead th,[class*="_markdown"] .dss-table tbody td{padding:8px 10px}
 }
 @media (prefers-reduced-motion:reduce){
-  [class*="_markdown_"] *{transition:none!important;animation:none!important}
+  [class*="_markdown"] *{transition:none!important;animation:none!important}
 }
 
 /* 窄屏（手机 / 分栏窗口）：人格表格按最小可读宽度横向滚动，不把列压成一字一行。 */
@@ -1880,7 +1880,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 
     function isStatementCard(block) {
       if (inDiff(block)) return false
-      const markdown = block.closest?.('[class*="_markdown_"]')
+      const markdown = block.closest?.('[class*="_markdown"]:not(svg)')
       if (!markdown) return false
       const first = [...markdown.querySelectorAll('blockquote')].find((element) => !inGenui(element) && !inDiff(element))
       if (first !== block) return false
@@ -1937,8 +1937,8 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 
     const markScopes = (root) => {
       const scopes = []
-      if (root && typeof root.matches === 'function' && root.matches('[class*="_markdown_"]')) scopes.push(root)
-      for (const element of root?.querySelectorAll?.('[class*="_markdown_"]') ?? []) scopes.push(element)
+      if (root && typeof root.matches === 'function' && root.matches('[class*="_markdown"]:not(svg)')) scopes.push(root)
+      for (const element of root?.querySelectorAll?.('[class*="_markdown"]:not(svg)') ?? []) scopes.push(element)
       for (const element of scopes) toggleClass(element, 'dss-scope', true)
     }
 
@@ -2132,7 +2132,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 
     /** 激活时快照：此前的消息是旧历史，之后任何重扫都不重写它们。 */
     const snapshotPersonaLegacy = () => {
-      for (const markdown of document.querySelectorAll?.('[class*="_markdown_"]') ?? []) personaLegacyMarkdowns.add(markdown)
+      for (const markdown of document.querySelectorAll?.('[class*="_markdown"]:not(svg)') ?? []) personaLegacyMarkdowns.add(markdown)
       let watermark = null
       for (const node of document.querySelectorAll?.('[data-chat-turn]') ?? []) {
         const turn = Number(node.getAttribute?.('data-chat-turn'))
@@ -2247,9 +2247,9 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       for (const head of root?.querySelectorAll?.(`[${PERSONA_HEAD_ATTR}]`) ?? []) {
         if (!inPreview(head)) head.remove()
       }
-      const markdowns = root?.matches?.('[class*="_markdown_"]')
+      const markdowns = root?.matches?.('[class*="_markdown"]:not(svg)')
         ? [root]
-        : [...(root?.querySelectorAll?.('[class*="_markdown_"]') ?? [])]
+        : [...(root?.querySelectorAll?.('[class*="_markdown"]:not(svg)') ?? [])]
       for (const markdown of markdowns) {
         if (inPreview(markdown)) continue
         clearPersonaPending(markdown)
@@ -3769,7 +3769,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 
     function decorateStructured(root) {
       markScopes(root)
-      for (const heading of root.querySelectorAll('[class*="_markdown_"] h2, [class*="_markdown_"] h3')) {
+      for (const heading of root.querySelectorAll('[class*="_markdown"] h2, [class*="_markdown"] h3')) {
         if (inGenui(heading) || inDiff(heading)) continue
         const icon = iconFor((heading.textContent ?? '').trim())
         if (icon === null) heading.removeAttribute(ICON_ATTR)
@@ -3803,7 +3803,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 
       // 兜底：模型把首段写成普通加粗段落（不是引用块）时，直接给这段上卡片样式，
       // 避免整条回复「没有卡片」。只在整段没有任何引用块时生效，避免误伤正常卡片。
-      for (const markdown of root.querySelectorAll?.('[class*="_markdown_"]') ?? []) {
+      for (const markdown of root.querySelectorAll?.('[class*="_markdown"]:not(svg)') ?? []) {
         if (inGenui(markdown) || inDiff(markdown) || markdown.querySelector('blockquote, table, [class*="_codeBlock"], .md-code-block')) continue
         const first = markdown.firstElementChild
         if (!first || first.tagName !== 'P' || first.childElementCount !== 1) continue
@@ -3817,7 +3817,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         first.setAttribute(TONE_ATTR, 'info')
       }
 
-      for (const element of root.querySelectorAll('[class*="_markdown_"] p, [class*="_markdown_"] li')) {
+      for (const element of root.querySelectorAll('[class*="_markdown"] p, [class*="_markdown"] li')) {
         if (inGenui(element) || inDiff(element) || element.closest('blockquote, table')) {
           element.removeAttribute(STATUS_ATTR)
           continue
@@ -3827,7 +3827,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         else element.setAttribute(STATUS_ATTR, status)
       }
 
-      for (const table of root.querySelectorAll('[class*="_markdown_"] table')) {
+      for (const table of root.querySelectorAll('[class*="_markdown"] table')) {
         if (inGenui(table)) {
           table.removeAttribute(SKIP_ATTR)
           table.removeAttribute(STATUS_TABLE_ATTR)
@@ -3923,7 +3923,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         else table.removeAttribute(STATUS_TABLE_ATTR)
       }
 
-      for (const paragraph of root.querySelectorAll('[class*="_markdown_"] p')) {
+      for (const paragraph of root.querySelectorAll('[class*="_markdown"] p')) {
         if (inGenui(paragraph) || inDiff(paragraph) || paragraph.closest('blockquote, table')) {
           paragraph.removeAttribute(LEAD_ATTR)
           continue
@@ -3932,7 +3932,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         else paragraph.removeAttribute(LEAD_ATTR)
       }
 
-      for (const code of root.querySelectorAll('[class*="_markdown_"] .md-code-block')) {
+      for (const code of root.querySelectorAll('[class*="_markdown"] .md-code-block')) {
         if (inGenui(code)) {
           code.removeAttribute(LANG_ATTR)
           code.removeAttribute(CODE_ATTR)
@@ -3982,9 +3982,9 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       if (personaModeState.pluginEnabled === false) return
       markScopes(root)
       const managedOnly = options.managedOnly === true
-      const markdowns = root?.matches?.('[class*="_markdown_"]')
+      const markdowns = root?.matches?.('[class*="_markdown"]:not(svg)')
         ? [root]
-        : [...(root?.querySelectorAll?.('[class*="_markdown_"]') ?? [])]
+        : [...(root?.querySelectorAll?.('[class*="_markdown"]:not(svg)') ?? [])]
       if (!personaModeState.enabled) {
         removePersonaHeads(root)
         if (managedOnly) {
@@ -5669,7 +5669,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         if (isPluginGenerated(node)) return false
         const element = node.nodeType === 1 ? node : node.parentElement
         if (!element) return false
-        const markdown = element.closest?.('[class*="_markdown_"]')
+        const markdown = element.closest?.('[class*="_markdown"]:not(svg)')
         const root = markdown ?? element
         if (pendingRoots === null) pendingRoots = new Set()
         pendingRoots.add(root)
