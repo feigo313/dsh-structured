@@ -1085,3 +1085,13 @@
 - **观察点（不阻塞）**：rc.1 未上 latest；正式 0.3.0 发 latest 时装一次 rc.1 做客户端冒烟（重点验证 dsh-web-app 渲染层 fenceSeat 是否仍包裹 persona 块）。
 - **动作**：只读评估；不改源码、不加 dshReleases（已登记）、不发版，仅记录本条。
 
+## 2026-12-13 · 第 79 轮（每日巡检：无变化）
+
+- **触发**：schedule-40afefa0 定时巡检；线上快照 2026-12-13 15:41 +08。
+- **issue 水位**：6 条 issue 全 CLOSED → open issue 0；PR #3 MERGED → open PR 0；CI 最新 run `48329023612` success（head `f2e44ca`），无新 run。
+- **npm**：dsh-structured dist-tags.latest `1.4.2`；`@deepseek-ai/dsh` dist-tags latest `0.2.2-rc.5`（本机已装同版）、alpha `0.3.0-alpha.1`（2026-12-11）、next `0.3.0-rc.1`（2026-12-12）。alpha/next 均 0.3.0 预发布、latest 未动，不触发正式版兼容适配，不改 dshReleases（rc.1 兼容评估已于同日完成，见上一条）。
+- **Release**：v1.4.2 资产下载 25→**25**（本轮现查不变；jq 用 download_count 字段，downloads 字段为 null 勿再引用），v1.4.1 下载 9。
+- **git**：本地 `84da7fd`（rc.1 评估日志已提交），origin/main `f2e44ca`；ahead 14 / behind 5，status 干净。fetch 时 v1.1.7/v1.2.1/v1.2.2 本地 tag 与远端同指纹冲突拒绝（would clobber，非异常）。不 push（需 Boss 同意 + consent token）。
+- **判定**：相对第 78 轮各项均不变（Release 下载 25 持平、无新 issue/PR/run/npm 变化）→ 「无变化」，仅记录。
+- **本轮动作**：只读抓取 + 版本检查；追加本日志并本地 commit，**未** push / tag / Release / npm publish / 市场 PR 修改。
+
