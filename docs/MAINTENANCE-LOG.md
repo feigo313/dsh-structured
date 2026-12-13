@@ -1110,3 +1110,21 @@
 - **宿主现状（app.asar 解析实测）**：已装 desktop = dsh-desktop **0.2.2-rc.5**（内嵌 @deepseek-ai/dsh@0.2.2-rc.5 + cordis 4.1.0 + schemastery 3.19.0）；0.3.0-rc.1 仅在 npm next（12-12 发布），latest 仍 0.2.2-rc.5。desktop profile 装 dsh-structured 1.4.2（file:tgz，sha256 277a57e2… 与 Release 资产一致）。
 - **遗留（不阻塞）**：① rc1 实机客户端冒烟未做（重点 dsh-web-app 渲染层 fenceSeat 是否仍包裹 persona 块）——待 0.3.0 上 latest 或 Boss 升 rc1 桌面时补；② MAINTENANCE.md:129 P2：测试 profile 实测后给 dshReleases 补 0.3.0 正式版条目；③ rc1 CLI engines 要求 node ^24.22.3||>=26.13.1，bundled runtime 为 v24.21.0（advisory，桌面自带 node，插件 engines.node>=22 不受影响）。
 - **git**：HEAD `5ddc5db`，ahead 15 / behind 5，干净。本条本地 commit，**未** push。
+
+## 2026-12-13 · 0.3.0-rc.1 兼容复核（换模型全量重跑，修正同日两条结论）
+
+- **触发**：Boss 不采信 qwen4 会话结论，切 3.8 flash 全量重跑。本轮不复用上一条证据，全部独立取数；关键补差＝渲染层产物级 A/B（此前两条只比对了 runner/cordis/依赖，未比对 web shell）。
+- **修正：发现一处真实不兼容（客户端半区，仅 0.3.0 线触发）**：
+  - rc5 DOM 消息根 class = `_markdown_<hash>_<n>`（wf 巨石 bundle，asar 内 dsh-web-frontend 实测 44 处）；rc1 渲染层组件化（wf 变 460KB 壳 + dsh-client-web/dsh-timeline/dsh-client-ui-primitives），CSS module 命名改为 `<scope>_<local>`：消息根 class 实为 `G5Nw3G_markdown`（primitives@rc1 `className:clsx(MarkdownText_module_css_default.markdown…)` 实证）。
+  - 插件 `[class*="_markdown_"]`（带尾下划线）在 rc1 上零命中：decorate() 3985-3987、markScopes() 1940-1941、CSS ~40 条全键在此 → **rc1 宿主上视觉层皮肤与 persona 卡静默失效**（fail-open 不崩、注入/开关/配置页不受影响）。
+  - 旁证：插件 `[class*="_fenceSeat"]`（无尾下划线）恰好仍能命中 rc1 的 `G5Nw3G_fenceSeat`——反证尾下划线是失配根因。
+- **复核成立（宿主半区全过，独立证据）**：
+  - rc1 装配门禁实测为 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`（rc1 dsh-app-boot lib/index.js satisfies() 函数体）→ `engines.dsh ">=0.1.7-rc.2 <0.4.0-0"` 对 0.3.0-rc.1 判满足；dshReleases 已登记 compatible（package.json:59）。
+  - cordis 4.2.0 inject 拦截消息与 4.1.0 逐字一致（`cannot get property "X" without inject`，4.2.0 lib/index.js:1114）；schemastery 3.20.0 落 peer `^3.18.0` 内。
+  - `window.__ModuleLoader__.load({id,factory})`：rc1 dsh-client-modules 照常定义；client-ui-settings 仍在 rc1 web-app 装配单（cordis.patch.yml:384）；primitives@rc1 照常 export Switch/SegmentedControl（client.js）→ 配置页不受影响。
+  - `data-streaming`/`data-chat-running`：dsh-client-ui-chat@rc1 client.js 照常发出（4/1，与 rc5 计数一致）→ 流式完成判定不炸；`.md-code-block` 仍在 primitives@rc1（11 处）。
+  - 移除面（ctx.rewind/ctx.agents/agent-loop）src 零引用，维持前判。
+- **修复方向（待 Boss 拍板，进 1.4.3 队列）**：把选择器 `[class*="_markdown_"]` 统一改为 `[class*="_markdown"]`（去尾下划线：rc5 `_markdown_1wejo_28` 与 rc1 `G5Nw3G_markdown` 同时命中，与 fenceSeat 选择器同构）；可再并 `timeline-markdown`（rc1 timeline 稳定 class）兜底。改动全在 src/client.js 选择器与 CSS 常量，需同步 lib 重建与 style-gate 复跑。
+- **影响窗口**：现装 desktop 0.2.2-rc.5 一切照旧；失配只在升级到 0.3.0 线（desktop 或 web selfhost）且未发修复版时出现。npm `0.3.0-rc.1` 仍挂 next、latest 未动。
+- **测试**：build + `node --test` 214/214 复跑通过（5.5s，bundled node v24.21.0）；重建后 git 无 diff（lib/src 同步）。
+- **动作**：仅本条更正日志 + 本地 commit；不改代码（先报后做）。前两条（84da7fd、20a8f25、5ddc5db 链上）结论以本条为准修正。
