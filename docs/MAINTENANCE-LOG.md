@@ -1072,3 +1072,16 @@
 - **git**：本地 `fce2001`（第 77 轮日志已提交），origin/main `f2e44ca`；ahead 12 / behind 5，status 干净。不 push（需 Boss 同意 + consent token）。
 - **判定**：相对第 77 轮仅 Release 下载数 19→25，无新增 issue/PR/run/npm 变化 → 「无变化」，仅记录。
 
+## 2026-12-13 · DSH 0.3.0-rc.1 兼容性评估（Boss 指令）
+
+- **触发**：Boss 指令「dsh 放出了0.3.0 rc1 看看我们的插件 是否需要更新」。npm dist-tags：latest 仍 `0.2.2-rc.5`（本机已装同版），`0.3.0-rc.1` 挂 next 标签，属 0.3.0 预发布。
+- **方法**：下载 `@deepseek-ai/dsh@0.3.0-rc.1` 与 `0.2.2-rc.5` tarball 到 `.tools/dsh-rc1-probe/`（已 gitignore）逐面对比，核 rc1 内置升级指南、依赖版本与 DOM/服务契约。
+- **结论：插件无需更新，rc.1 评估为可兼容**：
+  - 兼容声明早已覆盖：engines.dsh `>=0.1.7-rc.2 <0.4.0-0`（0fd1e4a，2026-10-24），dshReleases 已登记 `0.3.0-rc.1: compatible`（package.json:59）；rc.1 落在范围内，无需新增条目。
+  - 移除面未命中：升级指南 v0.3.0-alpha.1 仅移除 `dsh-client-ui-rewind`/`ctx.rewind`，本插件 src 零引用；只用 systemPrompt.section + `@deepseek-ai/dsh-client-ui-primitives` + /structured 命令，不碰 agent-loop 工厂（v0.2.3-alpha.4 的 ctx.agents 变更也不涉及）。
+  - Cordis 4.1.0→4.2.0：`cannot get property "slots" without inject` 拦截语义不变（4.2.0 由 new Error 改 createAccessError，消息一致）；本插件 inject: [] 且从不裸读 ctx.slots（1.3.5 教训已固化），不受影响。
+  - 客户端面：cordis-client-runner rc1/rc5 client.js diff 1583 行集中在 locale/sessions/fork 类型面（fork 增 `origin:'side'`、SlotComponent 签名收紧），不涉及本插件依赖的 DOM 探测锚（data-streaming / data-chat-running / [class*="_markdown_"]）与 slots 注入；md-code-block / fenceSeat 渲染锚在 dsh-web-app 渲染层，不在 runner/cordis 包内。
+  - schemastery rc.5 `~3.19.0` → rc.1 `~3.20.0`：本插件 peer `^3.18.0` 向上兼容。
+- **观察点（不阻塞）**：rc.1 未上 latest；正式 0.3.0 发 latest 时装一次 rc.1 做客户端冒烟（重点验证 dsh-web-app 渲染层 fenceSeat 是否仍包裹 persona 块）。
+- **动作**：只读评估；不改源码、不加 dshReleases（已登记）、不发版，仅记录本条。
+
