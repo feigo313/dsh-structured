@@ -156,7 +156,7 @@ dsh plugin --profile <profile> add dsh-structured@x.y.z
 
 | 序号 | 发现日 | 缺陷 | 证据 | 状态 |
 | --- | --- | --- | --- | --- |
-| — | — | （暂无待发项） | — | — |
+| 1 | 2026-12-14 | DSH 0.3.0-rc.2 兼容登记（dshReleases 追加 + 流式属性注释版本中性化） | commit `dc504ab`（package.json `dshReleases` 增 `0.3.0-rc.2`；src/client.js 注释）；desktop-check「真实宿主版本已登记兼容」PASS | 待发，随下一版一起提交（Boss 2026-12-14 定） |
 
 > 三条为同一统一修复（按内容定宽 + 尾列封顶）；按 12.0 计 3 条、1.1.6 可发（仍需 Boss 点头 + consent token）。
 
