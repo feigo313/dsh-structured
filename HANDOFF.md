@@ -1,8 +1,8 @@
-# 交接：dsh-structured（2026-12-13 记忆同步：1.4.3 已发布——DSH 0.3.0-rc.1 客户端选择器修复三端上线）
+# 交接：dsh-structured（2026-12-14 记忆同步：1.4.4 已发布——GenUI 旁挂不再吞 PersonaMode，三端齐发）
 
 > 这是**唯一可信起点**。旧会话因上下文过大归档；本文件把项目全量口径、当前状态、待办与踩坑一次写完。新会话请先读完本文件再动手。
 >
-> 本次同步口径：发布态以 1.4.3 为准（rc1 选择器修复已三端发布）；HANDOFF 最后更新于 2026-12-13。
+> 本次同步口径：发布态以 1.4.4 为准（GenUI 旁挂吞 persona 修复已三端发布）；HANDOFF 最后更新于 2026-12-14。
 
 ---
 
@@ -44,12 +44,14 @@
 - **Git/CI**：远端 main `f2e44ca`；CI 最新 run `48329023612`（head `f2e44ca`）**success**。本机 HEAD `9b35336`，`main...origin/main` ahead 17 / behind 5（本地多轮巡检与 rc1 文档提交、远端多 1.4.2 三提交；树等价，不 force push，**以远端 sha 为准**）。
 - **市场**：`awesome-dsh-plugin` 的 PR **#22075（v1.4.2）已 MERGED**（2026-12-09T16:28:40Z），上游 listing `data/plugins/feigo313__dsh-structured.yml` 的 tarball 已核为 `v1.4.2`；#21753（v1.4.1）MERGED、#21742（v1.4.0）CLOSED。**本仓 `marketplace/data/plugins/feigo313__dsh-structured.yml` 仍写 v1.4.1（本地副本滞后，另有 CRLF/LF 差异），不是上游真实状态**。
 - **桌面 profile**：2026-12-13 20:59 升级至 **1.4.3**——插件管理器台账记录 remove 1.4.2 → install 1.4.3（均 applied），依赖为 `^1.4.3`（npm registry 安装，不再是 file:tgz）。`node_modules/dsh-structured/lib/client.js` sha256 `5744C675…`、`lib/index.js` `BD92359D…`，与仓库 `lib/` 及 npm 1.4.3 tarball 逐字节一致（含 rc1 选择器修复）；应用 21:00 / 21:23 两次重启后加载。升级前旧态：file:G:/dsh-structured/dsh-structured-1.4.2.tgz、client.js `284BEEFF…` 旧选择器。
+- **桌面 profile（2026-12-14 补记）**：宿主已升 **0.3.0-rc.1**。为验证 1.4.4 修复，desktop 的 `dsh-structured/lib/client.js` 热换为仓库 1.4.4 构建（sha256 `A019B52C…`；旧 1.4.3 备份 `~/.dsh/maintenance/dsh-structured-hotswap-20261214/`，含 RESTORE.txt），重启后 Boss 实机确认此前错误的卡片恢复渲染。package.json 元数据仍标 1.4.3，下次插件更新会装 1.4.4。
 - **1.4.2 内容**：编号去重——内容合同声明编号由插件渲染（points 为 A/B/C、suggestions 为 1/2/3），条目正文不得自带序号；渲染端在整组或多数条目自带序号时剥掉前缀，单条 `A …` 开头不动。Emoji 语义随机——每轮尾部提醒随机 6 个候选表情，要求贴合当句情绪、同回复不同卡不复用，历史/风格/自称/署名中的表情不算先例。CHANGELOG 记 212/212（当前树 214/214）。
 - **版本历史（近几版）**：1.3.9 用户风格预设 + 内心OS 可读性 + DSH 内联弹层；1.3.10 risk/suggestions 可选、去幽灵卡；1.3.11 改称呼硬锚定；1.4.0 Emoji 输出开关；1.4.1 Emoji 语义/布局/子代理禁 Emoji；1.4.2 编号去重 + 语义随机表情。
 - **0.2.2-rc.5 及更早的设置卡事故**：1.3.5 裸读 `ctx.slots` 导致客户端半区整体未激活；1.3.6 修复、1.3.7 修 `child.locale` 未 inject、1.3.8 文档/断言收尾。教训已固化到 §9。
 
 ### 3.2 DSH 0.3.0-rc.1 兼容结论（2026-12-13，已修正此前两条“无需改代码”结论）
 
+- **2026-12-14 更新**：桌面宿主已实升 **0.3.0-rc.1**（Windows 卸载注册表实查，desktop-check PASS）；1.4.4 在该宿主上实机通过——宿主半区每轮注入正常、客户端半区 rc1 真类名探针 16/16、Boss 实机确认 persona 卡恢复。
 - **宿主现状**：npm `@deepseek-ai/dsh` latest 仍 `0.2.2-rc.5`（本机已装同版）；alpha `0.3.0-alpha.1`（12-11）、next `0.3.0-rc.1`（12-12）均为 0.3.0 预发布，latest 未动。
 - **声明面/宿主面通过**：`engines.dsh >=0.1.7-rc.2 <0.4.0-0` 覆盖 0.3.0-rc.1，`dshReleases` 已登记 `0.3.0-rc.1: compatible`；rc1 装配门禁用 `semver.satisfies(..., { includePrerelease: true })`，判满足。`ctx.systemPrompt` / `ctx.commands` 仍是 core 服务；7 处 section 注册全部 try/catch fail-open；`/structured` 注册失败只降级命令。cordis 4.2.0 的未 inject 读服务消息与 4.1.0 逐字一致；schemastery 3.20.0 落 peer `^3.18.0` 内；`window.__ModuleLoader__.load({id,factory})`、配置页 slots/primitives、`data-streaming` / `data-chat-running` 均未变。
 - **发现一处真实不兼容（客户端半区，仅 0.3.0 线触发）**：rc5 消息根 class 为 `_markdown_<hash>_<n>`，rc1 改为 CSS module 命名 `<scope>_<local>`，实测消息根为 `G5Nw3G_markdown`。插件旧选择器 `[class*="_markdown_"]`（带尾下划线）在 rc1 上**零命中**，导致 skin 与 persona 卡静默失效（不崩、注入/开关/配置页不受影响）。旁证：`[class*="_fenceSeat"]`（无尾下划线）仍能命中 rc1 的 `G5Nw3G_fenceSeat`。
@@ -117,9 +119,9 @@ node .tools/market-XXX.mjs     # fork 同步 → 改 tarball 行 → 提交 → 
 
 ## 7. 待办队列
 
-1. **1.4.3（rc1 选择器修复）**：✅ 已完成——Boss 于 2026-12-13 批准（审计通过），bump 1.4.3、CHANGELOG/README 双语指针、MAINTENANCE-LOG 补记、214/214、三端齐发。
+1. **1.4.4（GenUI 旁挂吞 persona 修复）**：✅ 已完成并三端发布（2026-12-14）——信封抽取排除 genui 子树、genui 分支仅在没有可渲染 persona 时生效；回归 215/215；GitHub `f00020fc` + tag `v1.4.4` + Release 资产、npm latest、市场 PR https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22948。1.4.3（rc1 选择器修复）此前已三端齐发。
 2. **市场副本同步**：上游 listing 已是 v1.4.2；本仓 `marketplace/...yml` 仍写 v1.4.1 且行尾与上游有差异。发布 1.4.3 时同步本地副本并开新 PR；平时以 `gh api` 读上游为准，不要据本地副本判断市场版本。
-3. **rc1 实机冒烟**：等 0.3.0 上 latest 或 Boss 升 rc1 桌面时，重点验证 dsh-web-app 渲染层 `fenceSeat` 是否仍包裹 persona 块，以及 skin/persona 卡在真实 rc1 客户端是否恢复。
+3. **rc1 实机冒烟**：✅ 2026-12-14 完成——桌面已升 0.3.0-rc.1，`fenceSeat` 仍包裹 persona 块，skin/persona 卡在真实 rc1 客户端恢复（Boss 确认），rc1 真类名探针 16/16。
 4. **桌面 profile**：✅ 2026-12-13 20:59 已升级 1.4.3（npm registry 安装，含 rc1 选择器修复），应用已重启加载；剩余实机客户端冒烟归第 3 条（等 0.3.0 上 latest 或 rc1 桌面时做）。
 5. **长期项**（`docs/ROADMAP.md`）：A = 用户头像落本地数据目录；C = persona 抗漂移实测。
 6. **已知限制**：信封字符串截断仍会降级；没有 persona 块的回复只能靠合同/提醒压概率（1.2.1 起尾部提醒追加风格硬约束与 innerOS 必填）。
