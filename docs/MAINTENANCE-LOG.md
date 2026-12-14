@@ -1177,3 +1177,13 @@
 - **实机**：desktop profile 热换 `lib/client.js`（旧 1.4.3 备份在 `~/.dsh/maintenance/dsh-structured-hotswap-20261214/`，含 RESTORE.txt），应用重启后 Boss 确认此前错误的卡片已恢复渲染。
 - **版本与文档**：package.json 1.4.3→**1.4.4**；CHANGELOG 双语新增 1.4.4；README.md / README.zh.md 版本指针更新；ACCEPTANCE.md 追加 1.4.4 验收行；`test/pack.test.mjs` 基线更新。
 - **三端**：① GitHub main `f00020fc`（git 直连 443 被 reset，走 `.tools/push-head-via-api.mjs` 兜底）+ annotated tag `v1.4.4` → `f00020fc` + Release 资产 `dsh-structured-1.4.4.tgz` 1,937,636 B（非 draft / 非 prerelease）；② npm `dsh-structured@1.4.4` latest（registry 直查 200，shasum `dff57d57…`）；③ 市场 PR https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22948（fork 分支 `update-dsh-structured-1.4.4`，listing tarball 已指 v1.4.4，上游原为 v1.4.2）。
+
+## 2026-12-14 · 晚：宿主升 0.3.0-rc.2，登记兼容 + 客户端契约复核
+
+- **触发**：Boss 把 desktop 升到 0.3.0-rc.2，让本大小姐看是否需要更新兼容。
+- **宿主版本源**：Windows 卸载注册表报 0.3.0-rc.2（`D:\DeepSeek Harness\version` 的 44.11.5 是 Electron 版本，不是 dsh 版本）。
+- **客户端契约复核（rc2 app.asar 实抽）**：`dsh-client-ui-primitives` 消息容器仍是 `GRA1Wq_markdown`、persona 围栏仍是 `GRA1Wq_fenceSeat`、代码块 `data-code-block-banner` + `md-code-block` 都在；FileTypeIcon 的 `sg_o6G_markdown`（svg）仍被 `:not(svg)` 守卫排除——与 rc1 逐字同构，1.4.4 的选择器全部命中，**无需改代码**。
+- **流式信号口径变化**：rc2 的 `data-streaming`（ReasoningRow summary）与 `data-chat-running`（运行指示 div）值从空串改成 `"true"`；插件 `personaIsStreaming` / `tableStreaming` 本来就靠「有无属性」closest() 判断，不按值匹配，**行为不变**；只把 src/client.js:2052 的过时注释（「值为空串」）改成版本中性描述并重建 lib。
+- **登记**：package.json `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.2": "compatible"`（此前 desktop-check 唯一 FAIL 项）。engines.dsh `>=0.1.7-rc.2 <0.4.0-0` 数值上本就覆盖 rc2。
+- **门禁**：npm test **215/215**；desktop-check 全 PASS（含「真实宿主版本已登记兼容 — 0.3.0-rc.2」）；theme-contrast 80/80；theme-hue 12/12；style-gate PASS（真浏览器）。pack 基线 ±16KB 内未动。
+- **状态**：本地 commit，未 push / 未发版——rc2 登记是元数据小改，按攒批规矩（MAINTENANCE.md §12.0）等 Boss 定是并入下次发版还是单独走 1.4.5。desktop profile 仍是热换的 1.4.4 代码 + ^1.4.3 元数据。
