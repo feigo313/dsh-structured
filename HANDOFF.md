@@ -43,7 +43,7 @@
 - **三端**：GitHub tag `v1.4.2`；Release 资产 `dsh-structured-1.4.2.tgz` **1,935,289 B** / sha256 `277a57e2…` / 下载 25（2026-12-13 现查，非 draft / 非 prerelease）；npm `dsh-structured@1.4.2` 为 `latest`（shasum `22eb33b1…`，66 文件 / unpacked 3,082,343 B）；市场 listing 已指 **v1.4.2**（PR #22075 **MERGED**，2026-12-09T16:28:40Z）。
 - **Git/CI**：远端 main `f2e44ca`；CI 最新 run `48329023612`（head `f2e44ca`）**success**。本机 HEAD `9b35336`，`main...origin/main` ahead 17 / behind 5（本地多轮巡检与 rc1 文档提交、远端多 1.4.2 三提交；树等价，不 force push，**以远端 sha 为准**）。
 - **市场**：`awesome-dsh-plugin` 的 PR **#22075（v1.4.2）已 MERGED**（2026-12-09T16:28:40Z），上游 listing `data/plugins/feigo313__dsh-structured.yml` 的 tarball 已核为 `v1.4.2`；#21753（v1.4.1）MERGED、#21742（v1.4.0）CLOSED。**本仓 `marketplace/data/plugins/feigo313__dsh-structured.yml` 仍写 v1.4.1（本地副本滞后，另有 CRLF/LF 差异），不是上游真实状态**。
-- **桌面 profile**：`~/.dsh/profiles/desktop` 依赖为 `file:G:/dsh-structured/dsh-structured-1.4.2.tgz`，版本 1.4.2；`node_modules/dsh-structured/lib/client.js` sha256 `284BEEFF…`（与 1.4.2 Release 资产逐字节一致，仍是旧选择器版本），`lib/index.js` 与仓库同 hash。即**桌面加载的是已发布 1.4.2，不含工作区 rc1 修复**。
+- **桌面 profile**：2026-12-13 20:59 升级至 **1.4.3**——插件管理器台账记录 remove 1.4.2 → install 1.4.3（均 applied），依赖为 `^1.4.3`（npm registry 安装，不再是 file:tgz）。`node_modules/dsh-structured/lib/client.js` sha256 `5744C675…`、`lib/index.js` `BD92359D…`，与仓库 `lib/` 及 npm 1.4.3 tarball 逐字节一致（含 rc1 选择器修复）；应用 21:00 / 21:23 两次重启后加载。升级前旧态：file:G:/dsh-structured/dsh-structured-1.4.2.tgz、client.js `284BEEFF…` 旧选择器。
 - **1.4.2 内容**：编号去重——内容合同声明编号由插件渲染（points 为 A/B/C、suggestions 为 1/2/3），条目正文不得自带序号；渲染端在整组或多数条目自带序号时剥掉前缀，单条 `A …` 开头不动。Emoji 语义随机——每轮尾部提醒随机 6 个候选表情，要求贴合当句情绪、同回复不同卡不复用，历史/风格/自称/署名中的表情不算先例。CHANGELOG 记 212/212（当前树 214/214）。
 - **版本历史（近几版）**：1.3.9 用户风格预设 + 内心OS 可读性 + DSH 内联弹层；1.3.10 risk/suggestions 可选、去幽灵卡；1.3.11 改称呼硬锚定；1.4.0 Emoji 输出开关；1.4.1 Emoji 语义/布局/子代理禁 Emoji；1.4.2 编号去重 + 语义随机表情。
 - **0.2.2-rc.5 及更早的设置卡事故**：1.3.5 裸读 `ctx.slots` 导致客户端半区整体未激活；1.3.6 修复、1.3.7 修 `child.locale` 未 inject、1.3.8 文档/断言收尾。教训已固化到 §9。
@@ -120,7 +120,7 @@ node .tools/market-XXX.mjs     # fork 同步 → 改 tarball 行 → 提交 → 
 1. **1.4.3（rc1 选择器修复）**：✅ 已完成——Boss 于 2026-12-13 批准（审计通过），bump 1.4.3、CHANGELOG/README 双语指针、MAINTENANCE-LOG 补记、214/214、三端齐发。
 2. **市场副本同步**：上游 listing 已是 v1.4.2；本仓 `marketplace/...yml` 仍写 v1.4.1 且行尾与上游有差异。发布 1.4.3 时同步本地副本并开新 PR；平时以 `gh api` 读上游为准，不要据本地副本判断市场版本。
 3. **rc1 实机冒烟**：等 0.3.0 上 latest 或 Boss 升 rc1 桌面时，重点验证 dsh-web-app 渲染层 `fenceSeat` 是否仍包裹 persona 块，以及 skin/persona 卡在真实 rc1 客户端是否恢复。
-4. **桌面 profile**：当前装已发布 1.4.2（file:tgz，旧选择器）；新版本发布后再 `pnpm add` 并做客户端冒烟。
+4. **桌面 profile**：✅ 2026-12-13 20:59 已升级 1.4.3（npm registry 安装，含 rc1 选择器修复），应用已重启加载；剩余实机客户端冒烟归第 3 条（等 0.3.0 上 latest 或 rc1 桌面时做）。
 5. **长期项**（`docs/ROADMAP.md`）：A = 用户头像落本地数据目录；C = persona 抗漂移实测。
 6. **已知限制**：信封字符串截断仍会降级；没有 persona 块的回复只能靠合同/提醒压概率（1.2.1 起尾部提醒追加风格硬约束与 innerOS 必填）。
 7. **发布物基线**：`test/pack.test.mjs` 锁 66 文件 / PINNED 1,932,319 / 3,073,576（±16 KB）；当前工作区重打包 66 / 1,935,336 / 3,082,425。发版前先 `npm pack --json --ignore-scripts` 对一遍，并按新版本更新 PINNED。

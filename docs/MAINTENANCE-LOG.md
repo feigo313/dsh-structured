@@ -1143,3 +1143,36 @@
 - **验证**：linkedom 双形态探针 rc5/rc1 容器均命中、SVG 排除；`node scripts/build.mjs` 通过（lib/client.js 328144B）；`node --test test/*.test.mjs` **214/214**；diff 108+/108-。
 - **版本**：package.json 1.4.2→**1.4.3**；CHANGELOG 双语新增 1.4.3 段；README.md / README.zh.md:333 指针 1.4.2→1.4.3；本条 + HANDOFF.md 记忆同步。
 - **三端**（以本轮回报现查为准）：① GitHub main + tag `v1.4.3` + Release 资产 `dsh-structured-1.4.3.tgz`；② npm `dsh-structured@1.4.3` latest；③ 市场 PR 改 tarball 行指 v1.4.3。
+
+## 2026-12-13 · 晚：Boss 实测 0.3.0 卡片全掉＝row-d 实锤；1.4.3 已发布但桌面未吃到（截图核验）
+
+- **触发**：Boss 20:31 把 desktop 升到 0.3.0 试跑（截图 ScreenShot_2026-12-13_203119_281.png，桌面版路径已存证 sha256 b42bab37…），随后因 0.3.0 上 ops ptc 模式不兼容、dsh 整体瘫痪回退 0.2.2-rc.5（asar 现测 dsh-desktop@0.2.2-rc.5）。
+- **截图判读（=本会话 17:00 修正表 row-d 的预测签名，逐点吻合）**：
+  - 回复区 persona 信封以**原始 JSON 码块**呈现（16:39 与 16:43 两轮都是），三卡/身份头/皮肤全无 → decorate() 找不到消息根（`[class*="_markdown_"]` 在 `G5Nw3G_markdown` 上零命中），插件根本没消费信封；
+  - **宿主半区在 0.3.0 实测存活**：模型仍按合同产出信封（注入生效）、码块正常渲染，只有插件客户端层哑火 → host/client 两半判定被真机劈开验证。
+  - 与插件无关的两条：ops ptc 0.3.0 不兼容（dsh-ops/宿主层，非本包）；右侧「状态已停止更新/Git 信息过时」为环境面板 git 缓存告警。
+- **桌面当时跑的插件＝12-09 22:49 装的旧 1.4.2**（profiles/desktop/node_modules/dsh-structured/lib/client.js：旧选择器 49 处、新选择器 0 处；profile pin `file:G:/dsh-structured/dsh-structured-1.4.2.tgz`）。**≠ 已修复的 1.4.3**：1.4.3 由评审会话 18:32 发布（commit da96050，62 处 `[class*="_markdown_"]→[class*="_markdown"]` + :not(svg)，214/214），npm latest=1.4.3（shasum aa40ab…）、GitHub tag v1.4.3 + Release 资产 dsh-structured-1.4.3.tgz 均在（tag→da96050 已上 GitHub）。本地 1.4.3 tgz 在 .tools/pack-143/。
+- **坑1（tgz 错位）**：根目录 dsh-structured-1.4.2.tgz 于 18:19 被重打过包——内容已含修复选择器（49 新/0 旧）但 version 字段仍是 1.4.2，桌面 profile 恰好 pin 这个文件：直接按 tgz 重装会拿到「版本号 1.4.2 的修复版」，与 npm/Release 的 1.4.2（12-09 旧码）指纹不一致。下轮要么重新 pack 1.4.3 到根目录并改 profile pin，要么走 plugin_manager 从 npm 装 1.4.3。
+- **坑2（git 分叉）**：GitHub main=e38b963（评审会话把 1.4.3 以 rebase 复制提交落在 f2e44ca 上，未含本地 19 个日志/评估提交：5ddc5db、20a8f25、9b35336、57a0616、da96050 等全在本地线）；compare API：diverged（remote 独有 6 / local 独有 19）。今晚 github.com:443 git 直连 reset、fetch 未成（API 可达）。「三端齐发」实际=tag+Release+npm ✓、market 未见新 PR 记录、**git main 只推了副本**——本地线合并/push 待 Boss 带 consent token 处理。
+- **下一步**：下次试 0.3.0 前先把桌面插件升到 1.4.3（验收=桌面 node_modules 里 version=1.4.3、旧选择器 0、新选择器 49，persona 卡回归），且需等 0.3.0 桌面自身 ptc 问题修复，否则 dsh 整体先瘫、插件无从验收。
+
+## 2026-12-14 · 每日巡检（第 79 轮；无 issue/PR 变化，1.4.3 三端确认收口）
+
+- **触发**：定时巡检（10:00 schedule）。
+- **issue 水位**：open 0 / 未决 0（全部 6 个 issue CLOSED，无新 issue）；PR 无新（唯一 #3 MERGED，10-25）；无产品想法类条目需上报。
+- **线上快照（现查验证）**：npm `dist-tags.latest = 1.4.3`、`dsh-structured@1.4.3` registry 直查 200（昨日 18:40 E404 属传播延迟，今日收口）；Release `v1.4.3` 资产 `dsh-structured-1.4.3.tgz` 1,936,205 B / 下载 2（非 draft）；远端 main `e38b9634` + tag `v1.4.3`（→da96050 语义副本）；CI 最新 `49099152335`（head e38b9634）success 16s。
+- **市场端**：PR #2（feigo313/awesome-dsh-plugin，`update-dsh-structured-1.4.3` 分支，listing tarball 已指 v1.4.3）**仍 OPEN 未合并**；与 1.4.1→1.4.2 时期相同，合并需有权限方（历史上 viewerPermission=READ），Boss 决定时机。上游 listing 本体已核对：分支文件内容 tarball 行 = `releases/download/v1.4.3/dsh-structured-1.4.3.tgz`。
+- **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.2.2-rc.5 / next=0.3.0-rc.1 / alpha=0.3.0-alpha.1`；versions 尾部新增 **0.2.3-alpha.1/.2/.3/.4**（alpha 线，未进 latest/next，不触发告警）；`0.3.0-rc.1` 已在 dshReleases 登记 compatible（package.json），engines `>=0.1.7-rc.2 <0.4.0-0` 天然覆盖。无新正式版，不启动 0.2.3.x 适配清单（那是正式版预案，alpha 不触发）。
+- **本地台账**：`b8e1c82`（昨晚 Boss 0.3.0 截图核验记录）在本地线；HANDOFF.md 有未提交改动（2 处：桌面 profile 已升级 1.4.3 的记录）——与本轮巡检日志一起 commit；不 push（分叉未解，等 Boss consent）。
+- **桌面侧**（据 HANDOFF 未提交记录，昨晚会话写入）：desktop profile 已于 12-13 20:59 升到 1.4.3（npm registry 安装，`^1.4.3`，client.js `5744C675…` 与仓库 lib/ 逐字节一致），应用重启加载完成；rc1 实机客户端冒烟仍等 0.3.0 环境可用。
+- **验证数字**：本轮只读核查 + 日志/台账 commit，无代码改动；npm/Release/CI/市场 PR 四项数字如上，零信任逐项现查。
+- **动作**：追加本条 + commit HANDOFF.md 与本日志；未 push / tag / Release / npm publish / 市场合并。
+
+## 2026-12-14 · 1.4.4：GenUI 旁挂吞 persona 修复（实机确认）
+
+- **触发**：Boss 三次截图实证「persona 原始 JSON 与 dsh-ui 正常渲染并存」；首例原文见 `session-afa7f26b` seq=428（provider workbuddy / glm-5.3-flash），persona 与 dsh-ui 同处一条消息。
+- **根因**：`src/client.js` 的 genui 分支先于信封抽取；`markdown.querySelector('[data-genui], [class*="genui-root"]')` 命中后整条消息按 genui 返回，persona 不再消费。
+- **修复**：抽取信封时排除 genui 子树内的代码块；genui 分支只在 markdown 自身位于 genui 内、或 genui 之外没有可渲染 persona 时生效。genui 内部的 persona 形状代码块仍跳过。
+- **复现/验证**：rc1 真类名 DOM 探针（`.tmp/rc1-genui-conflict.mjs`）修复前 `kind=genui` / 0 卡 / 原始 JSON；修复后 `kind=table` / 4 卡 / JSON 被消费；persona 嵌 genui 仍 `kind=genui`。`npm test` **215/215**；desktop-check PASS；theme-contrast 80/80；theme-hue 12/12；pack 66 文件 / 1,937,636 B / 3,090,345 B。
+- **实机**：desktop profile 热换 `lib/client.js`（旧 1.4.3 备份在 `~/.dsh/maintenance/dsh-structured-hotswap-20261214/`，含 RESTORE.txt），应用重启后 Boss 确认此前错误的卡片已恢复渲染。
+- **版本与文档**：package.json 1.4.3→**1.4.4**；CHANGELOG 双语新增 1.4.4；README.md / README.zh.md 版本指针更新；ACCEPTANCE.md 追加 1.4.4 验收行；`test/pack.test.mjs` 基线更新。

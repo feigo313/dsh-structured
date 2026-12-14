@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.4 — 2026-12-14
+
+**English**
+- **GenUI no longer suppresses PersonaMode**: when one assistant message carried both a `persona` fence and a rendered `dsh-ui` block, the GenUI guard short-circuited before envelope extraction, so the persona block stayed visible as raw JSON while the GenUI block rendered normally. Envelope extraction now ignores code blocks inside GenUI subtrees, and the GenUI branch only wins when no renderable persona envelope exists outside GenUI.
+- **Preserved guard**: a persona-shaped code block that lives inside a GenUI component is still skipped, so GenUI content is never re-rendered as persona cards.
+- **Regression**: 215/215 tests pass; new coverage for persona+GenUI siblings (cards render, GenUI subtree untouched) and persona nested in GenUI (still skipped).
+
+### 中文
+- **GenUI 不再吞掉 PersonaMode**：同一条助手消息里既有 persona 围栏又有已渲染的 dsh-ui 时，旧的 genui 判定会在信封抽取前直接返回，persona 块就以原始 JSON 留在代码块里。现在抽取信封时排除 GenUI 子树内的代码块，且只有在 GenUI 之外没有可渲染 persona 时才走 genui 分支。
+- **保留原守卫**：写在 GenUI 组件内部的 persona 形状代码块仍然跳过，GenUI 内容不会被误渲染成卡片。
+- **回归**：215/215 通过；新增用例覆盖 persona+GenUI 旁挂（出卡且 GenUI 子树不动）与 persona 嵌在 GenUI 内（仍跳过）。
+
 ## 1.4.3 — 2026-12-13
 
 **English**

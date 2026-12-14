@@ -2880,6 +2880,9 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
     const extractPersonaEnvelope = (markdown) => {
       const blocks = [...(markdown.querySelectorAll?.('.md-code-block') ?? [])]
       const personaBlocks = blocks.filter((code) => {
+        // GenUI 组件内部的代码块不是模型回复的信封（同一条消息里 dsh-ui 旁挂时更常见），
+        // 不能当成 persona 渲染，否则会把 genui 自己的代码块拆成卡片。
+        if (inGenui(code)) return false
         if (bannerLanguage(code) === 'persona') return true
         const raw = code.querySelector?.('pre')?.textContent ?? ''
         return looksLikePersonaEnvelope(raw) || looksLikeBrokenPersonaEnvelope(raw)
@@ -3622,14 +3625,19 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       }
       const genui = inGenui(markdown) || Boolean(markdown.querySelector?.('[data-genui], [class*="genui-root"]'))
       if (genui) {
-        clearPersonaPending(markdown)
-        dropPersonaHead(flow)
-        markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
-        markdown.removeAttribute?.(PERSONA_PENDING_ATTR)
-        markdown.setAttribute(PERSONA_KIND_ATTR, 'genui')
-        decorateStructured(markdown)
-        personaRenderCache.delete(markdown)
-        return 'genui'
+        // GenUI 只是旁挂（同一条消息里既有 persona 又有 dsh-ui）时不能吞掉 persona：
+        // 只有 markdown 自身位于 genui 内，或 genui 之外没有可渲染的 persona 信封，才按 genui 跳过。
+        const outsidePersona = inGenui(markdown) ? { kind: 'none' } : extractPersonaEnvelope(markdown)
+        if (outsidePersona.kind === 'none') {
+          clearPersonaPending(markdown)
+          dropPersonaHead(flow)
+          markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
+          markdown.removeAttribute?.(PERSONA_PENDING_ATTR)
+          markdown.setAttribute(PERSONA_KIND_ATTR, 'genui')
+          decorateStructured(markdown)
+          personaRenderCache.delete(markdown)
+          return 'genui'
+        }
       }
       // 裸信封：模型不包围栏直接把 JSON 写进正文。从严识别（三特征键 + 可过合同校验），
       // 命中即按合同渲染并移除裸 JSON 段落；不命中保持 legacy，不影响普通回复。

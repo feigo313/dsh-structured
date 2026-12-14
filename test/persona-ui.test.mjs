@@ -708,6 +708,39 @@ test('PersonaMode：rc.2 fenceSeat 包裹的 persona 块照样出卡，不残留
   assert.match(markdown.textContent, /块外正文/, 'outside prose must survive')
 })
 
+test('PersonaMode：同一条消息里 GenUI 旁挂不吞 persona；persona 在 GenUI 内仍跳过', () => {
+  const harness = makeHarness(baseState, async () => true)
+  const tone = JSON.stringify({ schema: 'dsh-structured/tone@1', prefix: 'Boss，', style: '搞怪', suffix: '——完', skipIn: ['code', 'diff', 'error', 'short', 'table'] })
+  harness.plugin.__test.setPersonaModeConfig({ personaEnabled: true, persona: tone, personaName: 'N', personaSignature: 'S', personaAvatar: '' })
+  const flowFor = (html) => {
+    const flow = harness.document.createElement('div')
+    flow.setAttribute('data-chat-flow-kind', 'assistant-step')
+    flow.setAttribute('data-chat-node-key', 'genui-' + Math.random())
+    const slot = harness.document.createElement('div')
+    slot.setAttribute('data-slot', 'conversation.chat.node')
+    const markdown = harness.document.createElement('div')
+    markdown.className = '_markdown_preview'
+    markdown.innerHTML = html
+    slot.appendChild(markdown)
+    flow.appendChild(slot)
+    harness.document.body.appendChild(flow)
+    harness.plugin.__test.decorate(flow)
+    return { flow, markdown }
+  }
+  const genui = '<div data-genui=""><div class="genui-root"><table><tbody><tr><td>dsh-ui</td></tr></tbody></table></div></div>'
+  // dsh-ui 旁挂：persona 必须照常出卡，genui 子树原样保留。
+  const alongside = flowFor(personaEnvelope({ version: 1, kind: 'normal', conclusion: { lead: '旁挂不吞' }, suggestions: ['S'], risk: 'R' }) + genui)
+  assert.equal(alongside.markdown.getAttribute('data-dsh-persona-kind'), 'normal', 'genui sibling must not suppress persona')
+  assert.equal(alongside.markdown.querySelectorAll('[data-dsh-structured-card-type]').length, 3)
+  assert.equal(alongside.markdown.querySelectorAll('.md-code-block').length, 0, 'persona envelope must be consumed')
+  assert.ok(alongside.markdown.querySelector('[data-genui]'), 'genui subtree must be preserved')
+  // persona 块本身在 genui 内：仍按 genui 跳过，不渲染、不改写。
+  const nested = flowFor('<div data-genui=""><div class="genui-root">' + personaEnvelope({ version: 1, kind: 'normal', conclusion: { lead: '内嵌' }, suggestions: ['S'], risk: 'R' }) + '</div></div>')
+  assert.equal(nested.markdown.getAttribute('data-dsh-persona-kind'), 'genui')
+  assert.equal(nested.markdown.querySelectorAll('[data-dsh-structured-card-type]').length, 0)
+  assert.equal(nested.markdown.querySelectorAll('.md-code-block').length, 1, 'genui-owned code block must stay untouched')
+})
+
 test('PersonaMode：裸 JSON 信封（不包围栏）按合同还原为卡片', () => {
   const harness = makeHarness(baseState, async () => true)
   const tone = JSON.stringify({ schema: 'dsh-structured/tone@1', prefix: 'Boss，', style: '搞怪', suffix: '——完', skipIn: ['code', 'diff', 'error', 'short', 'table'] })
@@ -2691,4 +2724,3 @@ test('1.3.9 弹层：无 .dss-scope 宿主退回原生 confirm 语义；弹层 C
   }
   assert.match(cssBlock, /background:rgba\(16,24,40,\.45\)/, 'scrim keeps the fixed translucent backdrop')
 })
-

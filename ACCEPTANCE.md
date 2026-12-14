@@ -1,3 +1,5 @@
+[验收 1.4.4｜GenUI 旁挂不再吞 persona] 同一条消息同时含 persona 与已渲染 dsh-ui 时，persona 仍出卡、GenUI 子树保持不动；persona 代码块位于 GenUI 内仍跳过。回归 215/215（新增 persona+GenUI 用例），desktop-check / theme-contrast 80 / theme-hue 12 全过；desktop profile 热换后 Boss 实机确认旧卡片恢复渲染。
+
 [验收 1.4.2｜编号去重与 Emoji 语义随机] 条目正文不再重复插件序号：`points` 只由插件渲染 A/B/C、`suggestions` 只渲染 1/2/3，合同禁止条目自带前缀；渲染端在整组（或至少两条且占多数）带自己的序号时剥离该标记，单条「A 」正常文本不误伤。Emoji 每轮随机抽 6 个候选表情，必须贴合当句语义，同一回复内不同卡不得复用，历史 / 风格 / 自称 / 署名里的表情不算先例；内置傲娇风格移除写死的 🐳💗。回归 212/212（新增 test/persona-index-dup.test.mjs 10 条）。
 
 [验收 1.4.1｜人格页 Emoji 开关与布局] 人格设置页昵称 / 自称输入收窄到 180px，右侧新增「Emoji 表情输出」开关（默认开启、全局保存、只影响新消息）；说话方式移除插入表情按钮 / 面板，恢复纯文本框；Emoji 规则只允许聊天正文（结论 / 要点 / 建议 / 风险 / 讲解 / innerOS），代码 / 命令 / 路径 / 日志 / diff / table.rows 单元格禁用，开启时强制至少 1 个且 innerOS 必带，每张卡与 innerOS 各带 1 个，用哪个由模型按回复内容决定，关闭则全禁（含 innerOS）；子代理另有 no-emoji section，仅主 agent，子代理不注入人格；关闭时风格示例里的表情同样禁用。回归 201/201，desktop-check 全 PASS，theme-contrast 80 项 / theme-hue 12 项 PASS；pack 65 文件（1.4.0 基线见 test/pack.test.mjs）。
