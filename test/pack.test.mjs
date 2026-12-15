@@ -19,15 +19,15 @@ test('pack：鲸鱼娘 JSON/许可/署名随包，1.0 草稿不随包', () => {
   assert.equal(files.includes('test/fixtures/persona-gate/no-persona.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/persona-append.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/style-override.md'), false, 'pack should exclude old gate fixture')
-  assert.equal(files.length, 69, 'pack file count must match 1.4.5 dev (adds test/persona-broken-brace.test.mjs + 2 broken-brace fixtures; 66 in 1.4.2-1.4.4)')
+  assert.equal(files.length, 69, 'pack file count must match 1.4.5 (adds test/persona-broken-brace.test.mjs + 2 broken-brace fixtures; 66 in 1.4.2-1.4.4)')
   // 体积断言带 16 KB 容差：tar 条目的平台元数据（权限位等）让同一内容在
   // Linux CI 与本地 Windows 上相差 ~137 B，精确字节断言跨平台不稳定。
-  // 本地基线为 2026-12-14 1.4.4 开发态（GenUI 旁挂不再吞 persona；1.4.5 加断括号回归
-  // 夹具后文件数 69，体积增量 <16 KB 容差）：
-  // 1,937,636 / 3,090,345；1.4.2 为 1,932,319 / 3,073,576；1.4.1 为 1,929,825 / 3,063,278；
+  // 本地基线为 2026-12-15 1.4.5 发版态（断括号信封修复 + rc.2 兼容登记，
+  // CHANGELOG/README/ACCEPTANCE 随版更新；文件数 69）：
+  // 1.4.4 开发态为 1,937,636 / 3,090,345；1.4.2 为 1,932,319 / 3,073,576；1.4.1 为 1,929,825 / 3,063,278；
   // 1.3.11 为 1,924,256 / 3,048,103；CI 以 16 KB 容差校验。
-  const PINNED_SIZE = 1943010
-  const PINNED_UNPACKED = 3107269
+  const PINNED_SIZE = 1944114
+  const PINNED_UNPACKED = 3110272
   const TOLERANCE = 16384
   assert.ok(
     Math.abs(parsed[0].size - PINNED_SIZE) <= TOLERANCE,

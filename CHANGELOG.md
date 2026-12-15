@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.5 — 2026-12-15
+
+**English**
+- **Broken-brace envelopes render full cards**: when the model omits one closing brace of the `conclusion` object (observed on a real session: 12 of 18 envelopes failed JSON.parse with "Expected ',' or '}' at EOF"; the points array is followed directly by `"explanation"`), the reply degraded to a bold lead paragraph plus a bare suggestions list — points, the explanation card and innerOs were silently dropped by the regex salvage path. The repair chain now balances the truncated JSON and hoists contract root fields mis-nested inside `conclusion` back to the root (only when the root key is absent, never overwriting), and re-runs the repair in the post-streaming grace callback, so delayed completions render full cards too.
+- **DSH 0.3.0-rc.2 compatibility listed**: `dsh.compatibility.dshReleases` registers `"0.3.0-rc.2": "compatible"` (client contract re-verified on rc2; selectors unchanged from rc1). Ships with this release as planned.
+- **Regression**: 220/220 tests pass; new `test/persona-broken-brace.test.mjs` (5 cases) pins the verbatim broken envelopes from the affected session (normal + table kinds), covering non-streaming render, streaming → grace-callback, valid envelopes untouched, and genuine truncation still rendering leniently.
+
+### 中文
+- **缺一层闭括号的信封出全卡**：模型漏写 conclusion 收尾 } 时（实测某会话 18 条信封 12 条 JSON.parse 失败，报「Expected ',' or '}' at EOF」，points 数组后直接跟 "explanation"），整条回复降级成「加粗结论行＋编号建议」，points / 讲解卡 / innerOs 被正则抢救路径静默丢弃。修复链现在会补齐括号、把误嵌进 conclusion 的合同根级字段提回根级（仅根级缺键时搬、不覆盖已有值），并在流式结束后的宽限回调里重跑该修复，延迟完成也出全卡。
+- **登记 DSH 0.3.0-rc.2 兼容**：`dsh.compatibility.dshReleases` 增加 `"0.3.0-rc.2": "compatible"`（rc2 客户端契约复验与 rc1 同构、选择器无新变化），按计划随本版带出。
+- **回归**：220/220；新增 `test/persona-broken-brace.test.mjs`（5 用例），夹具取自受影响会话逐字原文（normal＋table 两种），覆盖非流式渲染、流式→宽限回调、正常信封不受影响、真截断仍宽松还原。
+
 ## 1.4.4 — 2026-12-14
 
 **English**

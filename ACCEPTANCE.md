@@ -1,3 +1,5 @@
+[验收 1.4.5｜缺一层闭括号的信封出全卡] 模型漏写 conclusion 收尾 } 时不再降级为「加粗结论行＋编号建议」：修复链补齐括号、把误嵌进 conclusion 的合同根级字段提回根级（仅根级缺键时搬、不覆盖已有值），并在流式结束后的宽限回调里重跑该修复，延迟完成也出全卡；正常信封不受影响，真截断仍宽松还原。登记 DSH 0.3.0-rc.2 兼容（随本版带出）。回归 220/220（新增 test/persona-broken-brace.test.mjs 5 条，夹具取自受影响会话逐字原文），desktop-check 全 PASS；pack 69 文件（基线见 test/pack.test.mjs）。
+
 [验收 1.4.4｜GenUI 旁挂不再吞 persona] 同一条消息同时含 persona 与已渲染 dsh-ui 时，persona 仍出卡、GenUI 子树保持不动；persona 代码块位于 GenUI 内仍跳过。回归 215/215（新增 persona+GenUI 用例），desktop-check / theme-contrast 80 / theme-hue 12 全过；desktop profile 热换后 Boss 实机确认旧卡片恢复渲染。
 
 [验收 1.4.2｜编号去重与 Emoji 语义随机] 条目正文不再重复插件序号：`points` 只由插件渲染 A/B/C、`suggestions` 只渲染 1/2/3，合同禁止条目自带前缀；渲染端在整组（或至少两条且占多数）带自己的序号时剥离该标记，单条「A 」正常文本不误伤。Emoji 每轮随机抽 6 个候选表情，必须贴合当句语义，同一回复内不同卡不得复用，历史 / 风格 / 自称 / 署名里的表情不算先例；内置傲娇风格移除写死的 🐳💗。回归 212/212（新增 test/persona-index-dup.test.mjs 10 条）。
