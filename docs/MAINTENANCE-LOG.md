@@ -1197,3 +1197,12 @@
 - **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.3.0-rc.2 / next=0.3.0-rc.2 / alpha=0.3.0-alpha.1`——**较上轮 latest 0.2.2-rc.5 前进到 0.3.0-rc.2**（rc 预发布，非稳定正式版）。该版本已于 12-14 晚由本地 commit `dc504ab` 登记进 package.json `dsh.compatibility.dshReleases`（compatible），客户端契约逐字复核 rc2 与 rc1 同构、代码无需改；`c4e028b` 把它记进待发清单；engines `>=0.1.7-rc.2 <0.4.0-0` 数值覆盖。0.2.3 线仍只有 alpha.1~.4（未进 latest/next）。**无新稳定正式版，不启动 0.2.3.x 适配清单、不改 dshReleases**；但需 Boss 定 rc2 登记这两笔本地提交的发版去向（并 1.4.5 或单独走）。
 - **本地台账**：main `c4e028b`，`main...origin/main [ahead 2]`（未推的 `dc504ab` rc2 兼容登记 + `c4e028b` 待发清单）；工作区干净。上轮第 79 轮 commit `7b603f1` 与部分中间提交被 1.4.4 发版会话的提交线重整取代，日志正文内容仍在文件中（以现查 git/线上状态为准，不追旧 SHA）。
 - **验证数字**：本轮只读核查 + 日志 commit，无代码改动、无 push/tag/Release/npm publish/市场合并；issue 0、三端齐平 1.4.4、DSH latest 0.3.0-rc.2（已登记兼容）为四项现查结论。
+
+## 2026-12-15 — persona 信封缺一层闭括号渲染降级修复（Boss 报告的「没有卡片」bug）
+
+- **触发**：Boss 甩 Basalt 会话截图问「是否 bug」——21:29 / 21:31 两条回复只剩加粗结论行＋编号建议，没有 persona 卡片。
+- **取证**：session-f9dcf1d0（--E-Basalt--）逐条解包：18 条带 ```persona 回复中 **12 条 JSON.parse 失败**，全部同一形态「Expected ',' or '}' at EOF」；括号平衡扫描＝conclusion 的收尾 `}` 漏写（points `]` 后直接跟 `"explanation"`），根对象 `{` 到 EOF 未闭合。截图局部放大核字与日志信封逐字一致（「只动」「解耦档」）→ 排除双代次 / 宿主改写 / rc2 选择器漂移；宿主 asar 全库扫过，rc2 不认识 persona 契约（无原生渲染）。
+- **病灶链**：信封坏 → JSON.parse 抛 → 修复候选本可救，但两处断点：①候选循环补括号后 explanation / suggestions / innerOs 误嵌 conclusion、根级缺键，严格校验失败；②流式期间 src/client.js:3765 转 schedulePersonaError，宽限回调 run() 直接 renderPersonaError → buildLenientPersona 裸 parse 失败 → 正则抢救只出加粗 lead＋建议 ol（appendSalvagedParagraphs），points / 讲解 / 内心OS 全丢。
+- **修复**（src/client.js）：新增 `hoistNestedPersonaFields`（把误嵌 conclusion 的 explanation / suggestions / risk / innerOs / table 提回根级，根级缺键才搬、不覆盖已有值）；主流程候选循环与 lenient-截断路径都过 hoist；`buildLenientPersona` parse 失败时先 `balanceTruncatedJson` 补括号再宽松还原（console.warn 留痕）；裸信封路径同样过 hoist。
+- **验证**：`npm test` **220/220**（新增 test/persona-broken-brace.test.mjs 5 用例：夹具＝session 逐字原文 normal＋table，覆盖非流式直接渲染、流式→宽限回调、正常信封不受影响、真截断仍宽松还原）；`desktop-check` 全 PASS；数据层把 12 条真实坏信封全部灌过 balance→hoist→严格校验 **12/12**；pack **69 文件 / 1,943,010 B / unpacked 3,107,269 B**（pack.test PINNED 更新）。
+- **状态**：本地 commit；未 bump 版本 / 未 push / 未发版——1.4.5 是否三端齐发等 Boss 拍板。
