@@ -1187,3 +1187,13 @@
 - **登记**：package.json `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.2": "compatible"`（此前 desktop-check 唯一 FAIL 项）。engines.dsh `>=0.1.7-rc.2 <0.4.0-0` 数值上本就覆盖 rc2。
 - **门禁**：npm test **215/215**；desktop-check 全 PASS（含「真实宿主版本已登记兼容 — 0.3.0-rc.2」）；theme-contrast 80/80；theme-hue 12/12；style-gate PASS（真浏览器）。pack 基线 ±16KB 内未动。
 - **状态**：本地 commit，未 push / 未发版——rc2 登记是元数据小改，按攒批规矩（MAINTENANCE.md §12.0）等 Boss 定是并入下次发版还是单独走 1.4.5。desktop profile 仍是热换的 1.4.4 代码 + ^1.4.3 元数据。
+
+## 2026-12-15 · 每日巡检（第 80 轮；1.4.4 三端已齐平，DSH latest 前进到 0.3.0-rc.2）
+
+- **触发**：定时巡检（10:00 schedule）。
+- **issue 水位**：open 0；5 个 issue 全 CLOSED（#1/#2/#4/#5/#6，#3 是 PR 非 issue）；dsh-structured 仅 PR #3（0.9.6，10-25 MERGED），无新 issue/PR；无产品想法类条目需上报。
+- **线上快照（现查验证）**：npm `dist-tags.latest = 1.4.4`（上轮 1.4.3，已前进）、`dsh-structured@1.4.4` registry 直查 200；Release `v1.4.4` 资产 `dsh-structured-1.4.4.tgz` 1,937,636 B / 下载 6 / 非 draft / published 12-14 07:13；CI 最新 `49241661766` success（head `26a7b54`，docs: normalize marketplace listing LF），`49234106786`（1.4.4 release record）与 `49233031371`（release 1.4.4）均 success；远端 main `26a7b5487e94d2bc66e07094461c091262695557`。
+- **市场端（三端齐平确认）**：1.4.3 那次 fork PR #2（awesome-dsh-plugin 分叉）已 CLOSED（被后续取代）；真上游 `awesome-dsh-plugin/awesome-dsh-plugin` 的 PR **#22948（v1.4.4）已 MERGED**（12-14 16:30:35Z），listing `data/plugins/feigo313__dsh-structured.yml` 的 tarball 现核为 `releases/download/v1.4.4/dsh-structured-1.4.4.tgz` → ① GitHub（main+tag v1.4.4+Release 资产）② npm 1.4.4 latest ③ 市场 listing v1.4.4 **三端齐平**。
+- **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.3.0-rc.2 / next=0.3.0-rc.2 / alpha=0.3.0-alpha.1`——**较上轮 latest 0.2.2-rc.5 前进到 0.3.0-rc.2**（rc 预发布，非稳定正式版）。该版本已于 12-14 晚由本地 commit `dc504ab` 登记进 package.json `dsh.compatibility.dshReleases`（compatible），客户端契约逐字复核 rc2 与 rc1 同构、代码无需改；`c4e028b` 把它记进待发清单；engines `>=0.1.7-rc.2 <0.4.0-0` 数值覆盖。0.2.3 线仍只有 alpha.1~.4（未进 latest/next）。**无新稳定正式版，不启动 0.2.3.x 适配清单、不改 dshReleases**；但需 Boss 定 rc2 登记这两笔本地提交的发版去向（并 1.4.5 或单独走）。
+- **本地台账**：main `c4e028b`，`main...origin/main [ahead 2]`（未推的 `dc504ab` rc2 兼容登记 + `c4e028b` 待发清单）；工作区干净。上轮第 79 轮 commit `7b603f1` 与部分中间提交被 1.4.4 发版会话的提交线重整取代，日志正文内容仍在文件中（以现查 git/线上状态为准，不追旧 SHA）。
+- **验证数字**：本轮只读核查 + 日志 commit，无代码改动、无 push/tag/Release/npm publish/市场合并；issue 0、三端齐平 1.4.4、DSH latest 0.3.0-rc.2（已登记兼容）为四项现查结论。
