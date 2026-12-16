@@ -156,7 +156,7 @@ dsh plugin --profile <profile> add dsh-structured@x.y.z
 
 | 序号 | 发现日 | 缺陷 | 证据 | 状态 |
 | --- | --- | --- | --- | --- |
-| 1 | 2026-12-16 | DSH 0.3.0-rc.3 兼容声明（只改元数据：`package.json` → `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.3": "compatible"`，不改代码） | 官方 rc.3 安装包离线拆 asar：desktop-runtime 与 `@deepseek-ai/dsh` 均为 0.3.0-rc.3；插件依赖的 primitives / ui-chat / ui-conversation / ui-settings / ui-slots / ui-plugin-market / web-app / base 等编译产物与 rc.2 逐字节一致；宿主 semver 门禁（`includePrerelease: true`）判 `engines.dsh` 满足。详见 `docs/MAINTENANCE-LOG.md` 2026-12-16 rc.3 条 | **待发（下一版必带）**：Boss 2026-12-16 定——不单独发版、无代码 patch，下一次 push/发版时补这一行并写进 CHANGELOG / ACCEPTANCE。当前 HEAD 仍为 1.4.6，`dshReleases` 只登记到 `0.3.0-rc.2`（rc.2 已随 1.4.5 发出）。本机实装仍 rc.2，rc.3 实机冒烟待宿主落盘后补做 |
+| 1 | 2026-12-16 | DSH 0.3.0-rc.3 兼容声明（只改元数据：`package.json` → `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.3": "compatible"`，不改代码） | 官方 rc.3 安装包离线拆 asar：desktop-runtime 与 `@deepseek-ai/dsh` 均为 0.3.0-rc.3；插件依赖的 primitives / ui-chat / ui-conversation / ui-settings / ui-slots / ui-plugin-market / web-app / base 等编译产物与 rc.2 逐字节一致；宿主 semver 门禁（`includePrerelease: true`）判 `engines.dsh` 满足。详见 `docs/MAINTENANCE-LOG.md` 2026-12-16 rc.3 条 | **已随 1.4.7 发出（2026-12-16）**：`package.json` 已登记 rc.3，CHANGELOG / ACCEPTANCE 同步；npm 1.4.7、GitHub v1.4.7 已上线，市场 PR #23777 open |
 
 > 三条为同一统一修复（按内容定宽 + 尾列封顶）；按 12.0 计 3 条、1.1.6 可发（仍需 Boss 点头 + consent token）。
 
