@@ -1216,3 +1216,13 @@
 - **③ 市场**：fork `feigo313/awesome-dsh-plugin` 建分支 `update-dsh-structured-1.4.5`（基于上游 main `d59851fb`），contents API PUT 只改 `data/plugins/feigo313__dsh-structured.yml` 的 tarball 行 v1.4.4→v1.4.5（fork commit `011100a`，CRLF 行尾与其余行逐字未动，629 B→629 B），PR **#23438** https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23438 OPEN，diff 仅 1 行（+1/−1，只有该 yml）。正文说明 v1.4.5 缺括号信封修复（全卡恢复）+ 登记 DSH 0.3.0-rc.2 兼容；supersedes nothing（#22948 已合并）。
 - **三端验证（现查）**：branch main HEAD = `55b3ba4c53654b5ba1270f79e9b049b2d37980ef`；tag ref → tag obj `0d6e57b` → commit `55b3ba4`；Release 资产下载核验：`gh release download`（github.com 路由）与 api octet-stream 直流均被节流/挂起，改经签名 URL 钉 Fastly `185.199.108.133` 下载，sha256 `679F250AF6C8ABB0DA0C60158D2D593C35319BA8BACA3F1BACA04DE625AE133B` 与本地 pack **MATCH**（npm shasum 即该资产 sha1 侧）；PR #23438 open。
 - **consent 闸门**：未绕过。全局 pre-push consent token 于 22:52 写入（main + tag 推送在其 30 分钟窗口内），docs commit 推送前续写；两次推送均经钩子放行。
+
+## 2026-12-16 · 每日巡检（第 81 轮；1.4.5 三端齐平，DSH 上游持平 rc.2）
+
+- **触发**：定时巡检（10:00 schedule）；上轮 12-15 的巡检/发版会话已被 1.4.5 发版线接续，本轮以现查为准。
+- **issue 水位**：open 0；5 个 issue 全 CLOSED（#1/#2/#4/#5/#6）；dsh-structured 仅 PR #3（0.9.6，10-25 MERGED），无新 issue/PR；无产品想法类条目需上报。
+- **线上快照（现查验证）**：npm `dist-tags.latest = 1.4.5`（上轮 1.4.4，已前进）、`dsh-structured@1.4.5` registry 直查 200、`dist.shasum = 4a89afa4…`；Release `v1.4.5` 资产 `dsh-structured-1.4.5.tgz` 1,944,114 B / 下载 10 / 非 draft / published 12-15 15:07；CI 最新 `49575764156` success（head `173d83d`，docs: release record 1.4.5），`49571489846`（release 1.4.5）success；远端 main `173d83da8877506d80dea794999e133ab4267ece`，annotated tag `v1.4.5` tag 对象 `0d6e57b…`。
+- **市场端（三端齐平确认）**：真上游 `awesome-dsh-plugin/awesome-dsh-plugin` 的 PR **#23438（v1.4.5）已 MERGED**（12-15 19:48:50Z），listing `data/plugins/feigo313__dsh-structured.yml` 的 tarball 现核为 `releases/download/v1.4.5/dsh-structured-1.4.5.tgz` → ① GitHub（main+tag+Release 资产）② npm 1.4.5 latest ③ 市场 listing v1.4.5 **三端齐平**。
+- **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.3.0-rc.2 / next=0.3.0-rc.2 / alpha=0.3.0-alpha.1`——与上轮持平，未前进；`0.3.0-rc.2` 已随 1.4.5 登记进 package.json `dsh.compatibility.dshReleases`（compatible）并已发布，engines `>=0.1.7-rc.2 <0.4.0-0` 数值覆盖。0.2.3 线仍只有 alpha.1~.4（未进 latest/next）。**无新稳定正式版，不启动 0.2.3.x 适配清单、不改 dshReleases**。
+- **本地台账**：main `173d83d`，本地 HEAD 与 origin/main **完全一致**（无 ahead/behind，工作区干净）；1.4.5 发版线已把此前 ahead 5 笔全部推上远端，上轮的待推分叉已消除。
+- **验证数字**：本轮只读核查 + 日志 commit，无代码改动、无 push/tag/Release/npm publish/市场合并；issue 0、三端齐平 1.4.5、DSH latest 0.3.0-rc.2（已随包登记）、本地与远端同步为四项现查结论。
