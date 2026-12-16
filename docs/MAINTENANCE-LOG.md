@@ -1226,3 +1226,12 @@
 - **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.3.0-rc.2 / next=0.3.0-rc.2 / alpha=0.3.0-alpha.1`——与上轮持平，未前进；`0.3.0-rc.2` 已随 1.4.5 登记进 package.json `dsh.compatibility.dshReleases`（compatible）并已发布，engines `>=0.1.7-rc.2 <0.4.0-0` 数值覆盖。0.2.3 线仍只有 alpha.1~.4（未进 latest/next）。**无新稳定正式版，不启动 0.2.3.x 适配清单、不改 dshReleases**。
 - **本地台账**：main `173d83d`，本地 HEAD 与 origin/main **完全一致**（无 ahead/behind，工作区干净）；1.4.5 发版线已把此前 ahead 5 笔全部推上远端，上轮的待推分叉已消除。
 - **验证数字**：本轮只读核查 + 日志 commit，无代码改动、无 push/tag/Release/npm publish/市场合并；issue 0、三端齐平 1.4.5、DSH latest 0.3.0-rc.2（已随包登记）、本地与远端同步为四项现查结论。
+
+## 2026-12-16 — 1.4.6 三端齐发（A/B 对抗审计 20 条缺陷修复随包）
+
+- **触发**：同日上午完成首次系统性 A/B 对抗审计（A 路渲染逻辑深读 + B 路对抗/发布链路探针 + 仲裁逐条复现裁决：20 条确认 / 2 条驳回 / 1 条口径留 Boss 拍板），两路修复兵修复并经独立验收 verdict=pass（8 项门禁真跑，报告 `.tmp/audit/acceptance-report.md`，修复/仲裁/审计证据 `.tmp/audit/{A,B}-report.md`、`confirmed-findings.md`、`fix-core-log.md`、`fix-chain-log.md`）；Boss 审阅 diff 后明确授权发版（「审阅完 diff 了，走 1.4.6 发版流程吧！」）。
+- **版本内容**：20 条确认缺陷全修——高＝信封相邻代码块静默丢失（白名单化）、字面量标签二次方扫描（O(n) 预检，2MB 毒输入 26.9s→4ms）；中＝数组形截断信封按括号类型补 ]/}、降级路径误删含 "version": 的 json 块、序号剥离吃语义首字符、缓存早退跳装饰/指纹失效、不可见字符清洗索引校正；低＝裸信封吞尾随文字、innerOs 码点统一、宽松表格还原保超长行、增量装饰 try/catch、PERSONA_ERROR 死管道清除、双 persona 冲突文案如实化；发布链路＝eslint 接入 CI（0 errors/21 warnings cap）、lib/src 一致性去恒真（重建后对拍 git HEAD + CI step）、engines.dsh 合并等价单区间（semver 对拍 0 差异）、市场模板防漂移断言、cordis.patch.yml visual 注释改写。回归 234/234（净增 14）、desktop-check 28 PASS、lint 0 errors/21 warnings、pack 69 文件（1,961,215 / 3,156,290）。
+- **① GitHub**：main 两笔提交——`3fef9c2`（fix: 20 findings）+ `7d5fc66`（release: 1.4.6）直连 443 推送成功（consent token 内，本轮未遇 reset）；annotated tag `v1.4.6` 已推；Release「dsh-structured 1.4.6」资产 `dsh-structured-1.4.6.tgz` 1,961,215 B（本地 sha256 `c09521b9…`）；CI run（head `7d5fc66`）success。
+- **② npm**：`npm publish dsh-structured-1.4.6.tgz --registry https://registry.npmjs.org` → `+ dsh-structured@1.4.6`；约 1 分钟后官方单版本端点现查 `1.4.6` / shasum `5e35e97b…` ＝ 本地 tgz sha1 ＝ Release 资产（三方同字节）。
+- **③ 市场**：fork 分支 `update-dsh-structured-1.4.6`（基于上游 main `3175e6f`）只改 listing tarball 行 v1.4.5→v1.4.6 → **PR [#23614](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23614) open**；本仓 `marketplace/data/plugins/feigo313__dsh-structured.yml` 模板随发版 commit 同步到 v1.4.6。
+- **流程备注**：gh api 首批调用因 helper 漏 `--input -` 报 422/400（GitHub 收到空 body，无任何副作用），修正后分支/文件提交/PR 一次通过；consent token 推完全部提交后即删；M7 双 short 冲突文案边角（验收观察 2）与 ```json 信封形状消费口径（Boss 决策项，仲裁倾向维持现状）留待下轮。
