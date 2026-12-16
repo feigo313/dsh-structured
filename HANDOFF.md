@@ -3,6 +3,8 @@
 > 这是**唯一可信起点**。旧会话因上下文过大归档；本文件把项目全量口径、当前状态、待办与踩坑一次写完。新会话请先读完本文件再动手。
 >
 > 本次同步口径：发布态以 1.4.4 为准（GenUI 旁挂吞 persona 修复已三端发布）；HANDOFF 最后更新于 2026-12-14。
+>
+> **2026-12-16 置顶（优先于正文旧快照）**：1.4.6 已三端发布；当前 HEAD 的 `package.json` 是 1.4.6，`dshReleases` 只登记到 `0.3.0-rc.2`。**下一版待发必带：DSH 0.3.0-rc.3 兼容声明** —— 只在 `package.json` 的 `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.3": "compatible"`，不改代码、不单独发版（Boss 2026-12-16 定）；下一次 push / 发版时一并写进 CHANGELOG 与 ACCEPTANCE。依据与验证见 `docs/MAINTENANCE-LOG.md` 末尾「2026-12-16 · 宿主 0.3.0-rc.3 兼容评估」与 `docs/MAINTENANCE.md` §12.1；正文 §3–§10 是 2026-12-14 快照，冲突时以本条与 MAINTENANCE-LOG 末尾为准。
 
 ---
 

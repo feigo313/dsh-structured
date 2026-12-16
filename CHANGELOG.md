@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.7 — 2026-12-16
+
+**English**
+- **Per-step reminder churn fixed**: the tail reminder's emoji candidates were reshuffled on every section evaluation with `Math.random`. DSH re-evaluates section callbacks on every step and appends changed sections as system messages, so one user turn wrote dozens of full reminder updates (30 steps → 30 updates in the first turn of the reported session, 36 → 36 in the third). Candidates are now cached per user turn using the agent loop's per-turn `AbortSignal`: every step in the same turn receives byte-identical reminder text, while a new user turn rotates the candidates once. Signal-less previews reuse the session's latest candidates instead of fighting the committed text.
+- **DSH 0.3.0-rc.3 compatibility listed**: `dsh.compatibility.dshReleases` registers `"0.3.0-rc.3": "compatible"` as queued after the rc.3 compatibility evaluation.
+- **Regression**: 236/236 tests pass (new `test/reminder-turn-stability.test.mjs`: 2 cases), lint 0 errors / 21 warnings, built `lib/` matches `src/`, and the repaired desktop bundle was verified live: 5 steps in the new turn produced only one reminder `system/message`.
+
+### 中文
+- **修复提醒每步刷新导致的系统提示词刷屏**：尾部提醒的 emoji 候选原本每次 section 求值都用 `Math.random` 重抽。DSH 每个 step 都会重新求值 section，并把变化段整段追加为系统消息，导致一个用户回合写入几十条完整提醒更新（问题会话第 1 回合 30 步 30 条、第 3 回合 36 步 36 条）。现在按 agent loop 每回合的 `AbortSignal` 缓存候选：同一回合内所有步骤得到逐字节相同的提醒文本，新用户回合才轮换一次候选；不带 signal 的预览沿用该会话最近一份候选，不再与已提交文本冲突。
+- **登记 DSH 0.3.0-rc.3 兼容**：按 rc.3 兼容评估结论，在 `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.3": "compatible"`。
+- **回归**：236/236 通过（新增 `test/reminder-turn-stability.test.mjs` 2 条），lint 0 errors / 21 warnings，重建的 `lib/` 与 `src/` 同步；桌面热修实机验证：新回合 5 步只产生 1 条 reminder `system/message`。
+
 ## 1.4.6 — 2026-12-16
 
 **English**

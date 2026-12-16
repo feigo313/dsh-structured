@@ -19,7 +19,7 @@ test('pack：鲸鱼娘 JSON/许可/署名随包，1.0 草稿不随包', () => {
   assert.equal(files.includes('test/fixtures/persona-gate/no-persona.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/persona-append.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/style-override.md'), false, 'pack should exclude old gate fixture')
-  assert.equal(files.length, 69, 'pack file count must match 1.4.6 (audit-fix round, no new files vs 1.4.5; 69 since 1.4.5, 66 in 1.4.2-1.4.4)')
+  assert.equal(files.length, 70, 'pack file count must match 1.4.7 dev (1.4.6 had 69; new test/reminder-turn-stability.test.mjs makes 70)')
   // 体积断言带 16 KB 容差：tar 条目的平台元数据（权限位等）让同一内容在
   // Linux CI 与本地 Windows 上相差 ~137 B，精确字节断言跨平台不稳定。
   // 本地基线为 2026-12-16 1.4.6 发版态（A/B 审计修复全部入包 + CHANGELOG/ACCEPTANCE/
