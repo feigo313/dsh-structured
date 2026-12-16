@@ -189,6 +189,47 @@ test('真截断（字符串没写完）仍走宽松还原，不崩、不露原�
   assert.match(bodyText(markdown), /半截结论/)
 })
 
+test('1.4.5 M3：截断点落在未闭合 [ 内时按栈补 ]，points / suggestions / table 整组救回', () => {
+  const harness = makeHarness()
+  // points 数组截断：修复前补 } 出 ["a"}} 非法 JSON → legacy、要点整组丢失。
+  const pointsCut = render(harness, envelopeBlock('{"version":1,"kind":"normal","conclusion":{"lead":"结论一句话","points":["要点甲"'))
+  assert.equal(pointsCut.markdown.getAttribute('data-dsh-persona-kind'), 'normal', '数组截断补 ] 后按正常信封渲染')
+  assert.match(bodyText(pointsCut.markdown), /要点甲/, 'points 不得丢失')
+  assert.ok(cardTypes(pointsCut.markdown).includes('conclusion'))
+  // suggestions 数组截断：出建议卡（修复前降级成裸 <ol>）。
+  const sugCut = render(harness, envelopeBlock('{"version":1,"kind":"normal","conclusion":{"lead":"结论一句话"},"suggestions":["建议一"'))
+  assert.equal(sugCut.markdown.getAttribute('data-dsh-persona-kind'), 'normal')
+  assert.ok(cardTypes(sugCut.markdown).includes('next'), '建议必须出建议卡')
+  assert.match(bodyText(sugCut.markdown), /建议一/)
+  // table.rows 截断：表格整组渲染（修复前 legacy、表格整体不渲染）。
+  const tableCut = render(harness, envelopeBlock('{"version":1,"kind":"table","conclusion":{"lead":"表结论"},"table":{"head":["项","状态"],"rows":[["A","通过"'))
+  assert.equal(tableCut.markdown.getAttribute('data-dsh-persona-kind'), 'table')
+  assert.ok(tableCut.markdown.querySelector('table'), '表格必须渲染')
+  assert.match(bodyText(tableCut.markdown), /通过/, '行内容不得丢失')
+})
+
+test('1.4.5 M10：字符串以悬空反斜杠截断，去掉悬空转义后补引号出卡', () => {
+  const harness = makeHarness()
+  // 修复前：补上的引号被 \ 转义、字符串永不闭合，全部候选失效 → 块被消费、无卡。
+  const cut = render(harness, envelopeBlock('{"version":1,"kind":"short","text":"半截结论\\'))
+  assert.equal(cut.markdown.getAttribute('data-dsh-persona-kind'), 'short')
+  assert.match(bodyText(cut.markdown), /半截结论/, '截断前已有的文字不得丢失')
+  assert.equal(cut.markdown.querySelectorAll('.md-code-block').length, 0)
+})
+
+test('1.4.5 M20：text 内藏不可见字符时 position 切片按 rawText 坐标校正', () => {
+  const harness = makeHarness()
+  // 修复前：JSON.parse 的 position 按 rawText 计，切片却用 cleaned（少 k 个字符），
+  // 多切的垃圾让候选全败 → legacy。1 个 / 2 个 ZWSP 两种错位都要救回。
+  for (const zwspCount of [1, 2]) {
+    const dirty = '{"version":1,"kind":"short","text":"短' + '\u200b'.repeat(zwspCount) + '答内容"} , 5'
+    const { markdown } = render(harness, envelopeBlock(dirty))
+    assert.equal(markdown.getAttribute('data-dsh-persona-kind'), 'short', 'ZWSP×' + zwspCount + ' 不得击穿抢救')
+    const clean = bodyText(markdown).replaceAll('\u200b', '')
+    assert.match(clean, /短答内容/, 'ZWSP×' + zwspCount + ' 出短答卡')
+  }
+})
+
 function pluginFlush(harness) {
   harness.plugin.__test.flushPersonaErrors()
 }

@@ -173,3 +173,19 @@ test('1.3.10 截断信封缺 suggestions / risk：与完整 JSON 一致，只出
   assertNoGhostCard(markdown)
   assert.match(bodyText(markdown), /正文/)
 })
+
+test('1.4.5 M8：宽松路径 20 个 emoji innerOs 按码点口径保留（修复前 UTF-16 口径静默丢）', () => {
+  const emoji = '💭'.repeat(20)
+  const markdown = render(envelopeRaw('{"version":1,"kind":"normal","conclusion":{"lead":"结论"},"suggestions":["建议"],"risk":"风险","innerOs":"' + emoji + '","extra":1}'))
+  assert.equal(markdown.getAttribute('data-dsh-persona-kind'), 'normal')
+  const suffix = [...markdown.querySelectorAll('.dss-persona-suffix')].find((node) => node.textContent.includes('💭'))
+  assert.ok(suffix, '💭 内心OS 不得因 emoji 计长口径丢失')
+})
+
+test('1.4.5 M9：宽松路径行比表头长时放弃修复并出说明，不静默截列', () => {
+  // 修复前：lenient 静默截掉第 3 列，无任何提示。修复后整表放弃修复 → droppedTable note。
+  const longRow = envelopeRaw('{"version":1,"kind":"table","conclusion":{"lead":"表结论"},"table":{"head":["项","状态"],"rows":[["A","通过","第三列"]]}}')
+  const markdown = render(longRow)
+  assert.match(bodyText(markdown), /表格字段不合合同/, '必须出现放弃修复的说明，不得静默截列')
+  assert.match(bodyText(markdown), /表结论/, '结论卡照常渲染')
+})

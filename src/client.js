@@ -31,7 +31,6 @@ window.__ModuleLoader__.load({
     const PERSONA_HEAD_ATTR = 'data-dsh-persona-head'
     const PERSONA_MODE_ATTR = 'data-dsh-persona-mode'
     const PERSONA_FALLBACK_ATTR = 'data-dsh-persona-fallback'
-    const PERSONA_ERROR_ATTR = 'data-dsh-persona-error'
     const PERSONA_PENDING_ATTR = 'data-dsh-persona-pending'
     const PERSONA_KIND_ATTR = 'data-dsh-persona-kind'
     // 插件自己生成的节点都带这个标记：MutationObserver 据此忽略自触发，避免
@@ -2022,6 +2021,20 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       return (hash >>> 0).toString(36) + ':' + value.length
     }
 
+    // M5：缓存早退路径的 O(1) DOM 指纹。宿主在信封渲染之后追加或整体替换过内容时
+    // （虚拟列表复用同一 markdown 元素），子元素数量或首尾元素引用必然变化。
+    // 引用比较必须用 ===（不能走 toString：不同节点的字符串形式相同）。
+    const personaDomFingerprint = (markdown) => {
+      const children = markdown?.children ?? []
+      const count = children.length ?? 0
+      return { count, first: count > 0 ? children[0] : null, last: count > 0 ? children[count - 1] : null }
+    }
+    const personaDomFingerprintMatches = (markdown, fingerprint) => {
+      if (!fingerprint) return false
+      const current = personaDomFingerprint(markdown)
+      return current.count === fingerprint.count && current.first === fingerprint.first && current.last === fingerprint.last
+    }
+
     const isPluginGenerated = (node) => {
       const element = node?.nodeType === 1 ? node : node?.parentElement
       try {
@@ -2033,7 +2046,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 
     const isPersonaManaged = (markdown) => {
       if (personaRenderCache.has(markdown)) return true
-      return Boolean(markdown?.hasAttribute?.(PERSONA_KIND_ATTR) || markdown?.hasAttribute?.(PERSONA_ERROR_ATTR) || markdown?.hasAttribute?.(PERSONA_PENDING_ATTR))
+      return Boolean(markdown?.hasAttribute?.(PERSONA_KIND_ATTR) || markdown?.hasAttribute?.(PERSONA_PENDING_ATTR))
     }
 
     const clearPersonaPending = (markdown) => {
@@ -2127,7 +2140,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       clearPersonaPending(markdown)
       personaRenderCache.delete(markdown)
       for (const node of [...(markdown.querySelectorAll?.('.dss-persona-prefix, .dss-persona-suffix') ?? [])]) node.remove()
-      for (const attr of [PERSONA_KIND_ATTR, PERSONA_FALLBACK_ATTR, PERSONA_ERROR_ATTR, PERSONA_PENDING_ATTR]) markdown.removeAttribute?.(attr)
+      for (const attr of [PERSONA_KIND_ATTR, PERSONA_FALLBACK_ATTR, PERSONA_PENDING_ATTR]) markdown.removeAttribute?.(attr)
       decorateStructured(markdown)
     }
 
@@ -2259,11 +2272,10 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       for (const node of root?.querySelectorAll?.('.dss-persona-prefix, .dss-persona-suffix') ?? []) {
         if (!inPreview(node)) node.remove()
       }
-      for (const element of root?.querySelectorAll?.(`[${PERSONA_KIND_ATTR}], [${PERSONA_FALLBACK_ATTR}], [${PERSONA_ERROR_ATTR}], [${PERSONA_PENDING_ATTR}]`) ?? []) {
+      for (const element of root?.querySelectorAll?.(`[${PERSONA_KIND_ATTR}], [${PERSONA_FALLBACK_ATTR}], [${PERSONA_PENDING_ATTR}]`) ?? []) {
         if (inPreview(element)) continue
         element.removeAttribute?.(PERSONA_KIND_ATTR)
         element.removeAttribute?.(PERSONA_FALLBACK_ATTR)
-        element.removeAttribute?.(PERSONA_ERROR_ATTR)
         element.removeAttribute?.(PERSONA_PENDING_ATTR)
       }
     }
@@ -2277,6 +2289,10 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
     // 补上闭合括号就能救回来；只在字符串外补，且补到配平为止。
     const balanceTruncatedJson = (text) => {
       const source = String(text ?? '')
+      // M3：双栈计数。修复前只有单一 depth 计数，收尾一律补 }——截断点落在未闭合 [ 内时
+      // 补出 ["a"}} 这类非法 JSON，所有候选失效，points / suggestions / table.rows 整组丢失。
+      // 栈里存每个未闭合括号对应的闭合符，收尾按栈逆序补 ] 或 }。
+      const closers = []
       let depth = 0
       let inString = false
       let escaped = false
@@ -2289,13 +2305,25 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
           continue
         }
         if (ch === '"') { inString = true; continue }
-        if (ch === '{' || ch === '[') depth += 1
-        else if (ch === '}' || ch === ']') depth -= 1
+        if (ch === '{') { depth += 1; closers.push('}') }
+        else if (ch === '[') { depth += 1; closers.push(']') }
+        else if (ch === '}' || ch === ']') {
+          depth -= 1
+          if (closers.length > 0) closers.pop()
+        }
       }
       if (depth <= 0 && !inString) return null
       let out = source
-      if (inString) out += '"'
-      for (let i = 0; i < Math.max(0, depth); i += 1) out += '}'
+      if (inString) {
+        // M10：字符串以悬空反斜杠结尾时，直接补的引号会被转义、字符串永远不闭合，
+        // JSON.parse 必败、整卡丢失。先去掉这个悬空转义符再补引号
+        //（丢一个本来就没配对成功的转义符可接受）。
+        let backslashes = 0
+        for (let i = out.length - 1; i >= 0 && out[i] === '\\'; i -= 1) backslashes += 1
+        if (backslashes % 2 === 1) out = out.slice(0, -1)
+        out += '"'
+      }
+      for (let i = closers.length - 1; i >= 0; i -= 1) out += closers[i]
       return out
     }
 
@@ -2389,18 +2417,15 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       // 落单的 ] ：仅当后面紧跟 } 或 , 时才算 rows 的孤立闭合括号
       let tailStart = lastRowEnd + 1
       const afterRow = skipSpace(tailStart)
-      let dropOrphan = false
       if (source[afterRow] === ']') {
         const afterBracket = skipSpace(afterRow + 1)
         if (source[afterBracket] === '}' || source[afterBracket] === ',') {
-          dropOrphan = true
           tailStart = afterRow + 1
         }
       }
 
       return source.slice(0, firstRowStart)
         + '"rows":[' + source.slice(firstRowStart, lastRowEnd + 1) + ']'
-        + (dropOrphan ? '' : '')
         + source.slice(tailStart)
     }
 
@@ -2784,13 +2809,52 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       }
     }
 
-    // 把裸 JSON 段落从 markdown 里移除：找到以该 JSON 文本开头的段落并整段删除。
+    // 把裸 JSON 段落从 markdown 里移除。M6 修复前是「找到含信封前缀的节点就整段删除」，
+    // 同一段落里的尾随文字会被一起吞掉；现在按 textContent 全局偏移就地切除信封区段：
+    // 区段内的元素整体移除、跨界文本节点裁边，切空了的宿主段落才整段清掉。
+    // 找不到精确区段时保守不动（宁可少删也不误删正文）。
     const removeBareEnvelopeNodes = (markdown, envelopeText) => {
-      const prefix = String(envelopeText ?? '').slice(0, 40)
-      if (!prefix) return
-      for (const node of [...(markdown.children ?? [])]) {
-        const own = node.textContent ?? ''
-        if (own.includes(prefix)) { node.remove(); return }
+      const envelope = String(envelopeText ?? '')
+      if (!envelope) return
+      const full = String(markdown.textContent ?? '')
+      const start = full.indexOf(envelope)
+      if (start < 0) return
+      const end = start + envelope.length
+      let cursor = 0
+      const touched = new Set()
+      const visit = (node, root) => {
+        if (node.nodeType === 3) {
+          const data = String(node.data ?? '')
+          const nodeStart = cursor
+          cursor += data.length
+          if (nodeStart >= end || nodeStart + data.length <= start) return
+          const cutStart = Math.max(0, start - nodeStart)
+          const cutEnd = Math.min(data.length, end - nodeStart)
+          node.data = data.slice(0, cutStart) + data.slice(cutEnd)
+          if (root) touched.add(root)
+          return
+        }
+        const text = String(node.textContent ?? '')
+        const nodeStart = cursor
+        if (nodeStart + text.length <= start || nodeStart >= end) {
+          cursor += text.length
+          return
+        }
+        if (nodeStart >= start && nodeStart + text.length <= end) {
+          node.remove()
+          cursor += text.length
+          if (root) touched.add(root)
+          return
+        }
+        // 部分重叠的元素：不预推进 cursor，交给子节点按文本顺序推进，
+        // 走完子节点后 cursor 恰好落在 nodeStart + text.length（textContent 与子树一致）。
+        for (const child of [...(node.childNodes ?? [])]) visit(child, root)
+        cursor = nodeStart + text.length
+      }
+      for (const child of [...(markdown.childNodes ?? [])]) visit(child, child.nodeType === 1 ? child : null)
+      // 与旧行为一致：纯信封段落不留空壳。
+      for (const node of touched) {
+        if (!String(node.textContent ?? '').trim()) node.remove()
       }
     }
 
@@ -2800,7 +2864,49 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
     //   a) <persona>…</persona>（大小写不敏感、允许前后空白），内容必须是信封 JSON；
     //   b) 顶层文本节点以 {"version":1,"kind": 开头，且能按字符串边界平衡解析出完整 JSON 对象。
     // 识别到只登记来源，交给既有严格 / 降级渲染；确认要出卡时才摘掉来源，校验失败不静默删正文。
-    const PERSONA_TAG_LITERAL_RE = /<persona(?:\s[^>]*)?>([\s\S]*?)<\/persona\s*>/i
+    // M14：把「逐节点 match PERSONA_TAG_LITERAL_RE」换成手写线性扫描。原正则
+    // /<persona(?:\s[^>]*)?>([\s\S]*?)<\/persona\s*>/i 在「大量 <persona 开口、无有效闭合」
+    // 的文本上，每个开口都要向后扫到文本尾才能判负（O(opens × len) 二次方）；流式期间
+    // 每次 mutation 都全量重扫，模型输出即输入 → 主线程分钟级冻结（仲裁实测
+    // opens=4000/tail=400KB ≈ 1s、opens=20000/2MB ≈ 27s；正常消息 0ms 不受影响）。
+    // 扫描器每个位置只访问一次，匹配语义与原正则逐条对应（/i 大小写不敏感、
+    // 属性段 = \s 开头的一段非 > 字符、闭合 = </persona + 可选空白 + >）。
+    const scanPersonaTagLiteral = (raw) => {
+      // 快速排除：没有 '<' 的文本不可能有标签对（绝大多数正文文本节点走这条 O(n) 无分配路径）。
+      if (!raw.includes('<')) return null
+      const lower = raw.toLowerCase()
+      const OPEN = '<persona'
+      const CLOSE = '</persona'
+      let openAt = lower.indexOf(OPEN)
+      while (openAt >= 0) {
+        const afterOpen = openAt + OPEN.length
+        const next = raw[afterOpen]
+        let innerStart = -1
+        if (next === '>') {
+          innerStart = afterOpen + 1
+        } else if (next !== undefined && /\s/.test(next)) {
+          let cursor = afterOpen + 1
+          while (cursor < raw.length && raw[cursor] !== '>') cursor += 1
+          // 属性段扫到文本尾都没有 '>'：后续开口后面同样没有 '>'，整段放弃（保持 O(n) 的关键）。
+          if (cursor < raw.length) innerStart = cursor + 1
+          else return null
+        }
+        if (innerStart >= 0) {
+          let closeAt = lower.indexOf(CLOSE, innerStart)
+          while (closeAt >= 0) {
+            let cursor = closeAt + CLOSE.length
+            while (cursor < raw.length && /\s/.test(raw[cursor])) cursor += 1
+            if (raw[cursor] === '>') return { start: openAt, innerStart, innerEnd: closeAt, end: cursor + 1 }
+            closeAt = lower.indexOf(CLOSE, closeAt + 1)
+          }
+          // 首个合法开口之后不存在有效闭合：更靠后的开口的闭合只可能是它的子集，
+          // 与正则语义一致判负，整段放弃（避免对每个开口重扫）。
+          return null
+        }
+        openAt = lower.indexOf(OPEN, afterOpen)
+      }
+      return null
+    }
     const PERSONA_BARE_LITERAL_RE = /^\{\s*"version"\s*:\s*1\s*,\s*"kind"\s*:/
     const personaLiteralSources = new WeakMap()
 
@@ -2855,12 +2961,12 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         }
         const raw = String(node.textContent ?? '')
         if (!raw.trim()) continue
-        const tagMatch = raw.match(PERSONA_TAG_LITERAL_RE)
-        if (tagMatch) {
-          const inner = String(tagMatch[1] ?? '').trim()
+        // M14：线性扫描替代 PERSONA_TAG_LITERAL_RE 逐节点 match（见上方 scanPersonaTagLiteral 注释）。
+        const tagSpan = scanPersonaTagLiteral(raw)
+        if (tagSpan) {
+          const inner = raw.slice(tagSpan.innerStart, tagSpan.innerEnd).trim()
           if (!looksLikeLiteralEnvelope(inner)) continue
-          const at = tagMatch.index ?? 0
-          return { text: inner, node, start: at, end: at + tagMatch[0].length, kind: 'tag', markdown }
+          return { text: inner, node, start: tagSpan.start, end: tagSpan.end, kind: 'tag', markdown }
         }
         const trimmed = raw.trimStart()
         if (!PERSONA_BARE_LITERAL_RE.test(trimmed)) continue
@@ -3148,10 +3254,14 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       markdown.appendChild(card)
     }
 
-    // 1.4.2：模型偶尔会在条目正文里重复写插件已渲染的序号（「A 镜11…」「1 镜11…」），
+    // 1.4.2：模型偶尔会在条目正文里重复写插件已渲染的序号（「A、镜11…」「1. 镜11…」），
     // 渲染后变成两套编号。只在「整组条目都各自带上了自己的序号」时才判定为重复并剥离；
     // 单条以 A / 1 开头的正常文本（例如「A 方案更稳」）不动，且只剥与位置完全对应的那个标记。
-    const leadingIndexPattern = (label) => new RegExp('^[\\s\\u3000]*' + label + '[\\s\\u3000]*(?:[.、,，:：)）]|[\\s\\u3000])[\\s\\u3000]*')
+    // M4（1.4.5 仲裁定案）：分隔集合收窄为显式分隔符（. 、 , ， : ： ) ）——空格不再算分隔。
+    // 「A 方案更稳」「1 个文件待审」这类语义开头与模型自写序号在空格形态上完全同构，
+    // 任何形态规则都分不开；空格形误剥丢语义不可逆，空格形真重复（「A 要点一」）退化为
+    // 双序号视觉噪音可逆——宁可噪音：只剥显式分隔形态，空格形一律保留原文。
+    const leadingIndexPattern = (label) => new RegExp('^[\\s\\u3000]*' + label + '[\\s\\u3000]*(?:[.、,，:：)）])[\\s\\u3000]*')
     const stripRedundantIndices = (list, labelFor) => {
       const texts = list.map((item) => String(item ?? ''))
       // 单条不剥：「1 个 PR 待合」「A 方案更稳」这类以序号 / 字母开头的正常正文不能被吃掉。
@@ -3184,12 +3294,29 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       // 块外正文要留在原位置：模型常把「先说一句」写在信封前（实机统计 137 / 680 条），
       // 早先一律追加到卡片后面，等于把开场白搬到结尾。按 persona 块在子级里的下标切成前 / 后两组。
       const allChildren = [...(markdown.children ?? [])]
-      const personaIndex = allChildren.findIndex((node) => node.matches?.('.md-code-block') || node.querySelector?.('.md-code-block'))
+      // M1：排除面收窄到「persona 块所在的子树」。修复前 isOutsideNode 把「本身是或包含
+      // 任何 .md-code-block」的子树全部剔除出重挂列表，清空 children 后不挂回——信封外的
+      // 普通 js / powershell / json 文档块被静默销毁。这里按提取层（extractPersonaEnvelope
+      // 2906-2912）同口径找出 persona 块（banner=persona 或 pre 文本像信封 / 坏信封，
+      // genui 内不算），沿 parentElement 上溯到 markdown 直接子级得到 persona 子树根；
+      // 只有这些子树不挂回，普通代码块照常保留。fenceSeat 包裹层同样整树排除
+      // （0.2.2-rc.2 起 fence 外多包一层 .fenceSeat，只排除块本身会让 seat 把原始 JSON
+      // 原样留下——3182-3184 的既有约定，必须整树剔除）。
+      const personaRoots = new Set()
+      for (const block of markdown.querySelectorAll?.('.md-code-block') ?? []) {
+        if (inGenui(block)) continue
+        const pre = block.querySelector?.('pre')?.textContent ?? ''
+        if (bannerLanguage(block) !== 'persona'
+          && !looksLikePersonaEnvelope(pre)
+          && !looksLikeBrokenPersonaEnvelope(pre)) continue
+        let root = block
+        while (root.parentElement && root.parentElement !== markdown) root = root.parentElement
+        personaRoots.add(root)
+      }
+      const personaIndex = allChildren.findIndex((node) => personaRoots.has(node))
       const isOutsideNode = (node) => {
         if (node.matches?.(`[${GENERATED_ATTR}]`)) return false
-        if (node.matches?.('.md-code-block')) return false
-        if (node.querySelector?.('.md-code-block')) return false
-        return true
+        return !personaRoots.has(node)
       }
       const outsideBefore = personaIndex < 0 ? [] : allChildren.slice(0, personaIndex).filter(isOutsideNode)
       const outsideAfter = (personaIndex < 0 ? allChildren : allChildren.slice(personaIndex + 1)).filter(isOutsideNode)
@@ -3270,7 +3397,6 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         bar.appendChild(makeCopyButton(doc, 'dss-reply-copy-btn', '复制本条回复', () => personaReplyPlainText(markdown), 'data-dsh-reply-copy-btn', '1'))
         markdown.appendChild(bar)
       }
-      markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
       markdown.removeAttribute?.(PERSONA_FALLBACK_ATTR)
       markdown.removeAttribute?.(PERSONA_PENDING_ATTR)
       markdown.setAttribute(PERSONA_KIND_ATTR, content.kind)
@@ -3281,6 +3407,8 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         envelopeText: envelopeText ?? null,
         envelopeHash: envelopeText === null ? null : personaHash(envelopeText),
         signature: personaContentSignature(content, config),
+        // M5：记录渲染完成时的 O(1) DOM 指纹，宿主后续追加 / 替换内容时据此失效缓存。
+        fingerprint: personaDomFingerprint(markdown),
       })
       return content.kind
     }
@@ -3451,13 +3579,19 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
           }
         }
         if (head.length >= 2 && rows && rows.length > 0) {
-          table = {
-            head: head.slice(0, 6),
-            rows: rows.map((row) => {
-              const cells = row.map((cell) => String(cell ?? ''))
-              while (cells.length < head.length) cells.push('')
-              return cells.slice(0, head.length)
-            }),
+          // M9：行比表头长说明列数不齐，截列会静默丢单元格——与 padShortTableRows 的
+          // 「比表头长则放弃修复」口径一致，置 droppedTable 走既有说明文案，不再静默截列。
+          if (rows.some((row) => row.length > head.length)) {
+            droppedTable = true
+          } else {
+            table = {
+              head: head.slice(0, 6),
+              rows: rows.map((row) => {
+                const cells = row.map((cell) => String(cell ?? ''))
+                while (cells.length < head.length) cells.push('')
+                return cells
+              }),
+            }
           }
         } else {
           droppedTable = true
@@ -3472,8 +3606,9 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
           // 缺字段就少一张卡：不合成「（本条回复未给出…）」占位内容（与 3200 行同一口径）。
           suggestions,
           risk,
-          // 宽松还原同样保留合法 innerOs（≤30 字），与身份头开关无关。
-          ...(rawInnerOs && rawInnerOs.length <= 30 ? { innerOs: rawInnerOs } : {}),
+          // 宽松还原同样保留合法 innerOs（≤30 字，码点口径与 2410/3389 一致——M8：修复前用
+          // UTF-16 length，emoji 一字两码位，20 个 emoji 被静默丢弃），与身份头开关无关。
+          ...(rawInnerOs && Array.from(rawInnerOs).length <= 30 ? { innerOs: rawInnerOs } : {}),
           ...(table ? { table } : {}),
         },
       }
@@ -3481,27 +3616,27 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
 
     // 唯一的降级出口：先把每个 persona 块宽松还原成可读内容，
     // 能出卡就出卡，出不了卡就退普通段落；任何情况下都不把原始 JSON 摊给用户。
+    // M2：persona 块的判定口径与提取层（extractPersonaEnvelope 2906-2912）完全一致：
+    // banner=persona、pre 文本像信封 / 坏信封。修复前第三条件是 /"version":/.test(
+    // block.textContent)——扫整个块的可见文本，任何含 "version": 的普通代码块
+    // （package.json / 依赖清单 / lockfile 摘录）在降级路径被整块误删。
     const personaSourceTexts = (markdown) => {
       const blocks = [...(markdown.querySelectorAll?.('.md-code-block') ?? [])]
       return blocks
         .filter((code) => bannerLanguage(code) === 'persona'
           || looksLikePersonaEnvelope(code.querySelector?.('pre')?.textContent ?? '')
-          || /"version"\s*:/.test(code.textContent ?? ''))
+          || looksLikeBrokenPersonaEnvelope(code.querySelector?.('pre')?.textContent ?? ''))
         .map((code) => code.querySelector('pre')?.textContent ?? '')
     }
     const isPersonaCodeBlock = (block) => bannerLanguage(block) === 'persona'
       || looksLikePersonaEnvelope(block.querySelector?.('pre')?.textContent ?? '')
-      || /"version"\s*:/.test(block.textContent ?? '')
+      || looksLikeBrokenPersonaEnvelope(block.querySelector?.('pre')?.textContent ?? '')
     const appendPersonaNote = (doc, markdown, text) => {
       const present = [...(markdown.querySelectorAll?.(`[${GENERATED_ATTR}]`) ?? [])]
       if (present.some((node) => (node.textContent ?? '') === text)) return
       markdown.appendChild(makePersonaElement(doc, 'p', 'dss-persona-note', text))
     }
     const appendSalvagedParagraphs = (doc, markdown, salvaged) => {
-      const paragraph = (value) => {
-        if (!value) return
-        markdown.appendChild(makePersonaElement(doc, 'p'))
-      }
       if (salvaged.shortText) {
         markdown.appendChild(makePersonaElement(doc, 'p', '', salvaged.shortText))
       }
@@ -3517,7 +3652,6 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         markdown.appendChild(list)
       }
       if (salvaged.risk) markdown.appendChild(makePersonaElement(doc, 'p', '', '风险：' + salvaged.risk))
-      void paragraph
     }
     const renderPersonaError = (markdown, message, sourceText, options = {}) => {
       clearPersonaPending(markdown)
@@ -3591,6 +3725,11 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         for (const partial of partials) appendSalvagedParagraphs(doc, markdown, partial)
         if (contents.length > 1) appendPersonaNote(doc, markdown, '（本条回复写了多个 persona 内容块，已按第一个出卡，其余按正文展开）')
         if (droppedTable) appendPersonaNote(doc, markdown, '（表格字段不合合同，未能渲染，已按正文展示）')
+        // M5 配套：renderPersonaContent 收尾记录的 DOM 指纹不含随后追加的说明 / 抢救段落，
+        // 不补记会把「指纹不一致」误判成宿主动过 DOM 而重渲，把刚追加的说明整批丢掉
+        // （幂等门禁「两个 persona 块」用例实测 2711→2405）。
+        const cacheRecord = personaRenderCache.get(markdown)
+        if (cacheRecord) cacheRecord.fingerprint = personaDomFingerprint(markdown)
         return kind
       }
       for (const partial of partials) appendSalvagedParagraphs(doc, markdown, partial)
@@ -3610,7 +3749,6 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
           ? '（本条回复只给了 persona 头部，' + reason + '，没有可展示的正文）'
           : '（本条回复的格式未按合同，已按原文展开）')
       }
-      markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
       markdown.removeAttribute?.(PERSONA_FALLBACK_ATTR)
       markdown.removeAttribute?.(PERSONA_PENDING_ATTR)
       markdown.setAttribute(PERSONA_KIND_ATTR, 'legacy')
@@ -3653,7 +3791,6 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         clearPersonaPending(markdown)
         dropPersonaHead(flow)
         const kind = diff ? 'diff' : 'exception'
-        markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
         markdown.removeAttribute?.(PERSONA_PENDING_ATTR)
         markdown.setAttribute(PERSONA_KIND_ATTR, kind)
         decorateStructured(markdown)
@@ -3668,7 +3805,6 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         if (outsidePersona.kind === 'none') {
           clearPersonaPending(markdown)
           dropPersonaHead(flow)
-          markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
           markdown.removeAttribute?.(PERSONA_PENDING_ATTR)
           markdown.setAttribute(PERSONA_KIND_ATTR, 'genui')
           decorateStructured(markdown)
@@ -3695,10 +3831,21 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
           // 渲染后的 DOM 已没有 envelope；用原始 envelope 文本/哈希和配置签名做幂等判断。
           clearPersonaPending(markdown)
           mountPersonaHead(flow, config)
-          if (markdown.getAttribute(PERSONA_KIND_ATTR) === cached.kind && personaContentSignature(cached.content, config) === cached.signature) return cached.kind
+          // M5：先做 O(1) 指纹校验。宿主在渲染后追加 / 整体替换过内容（虚拟列表复用元素）
+          // 时缓存已陈旧——修复前这里既不重估 kind、也不给宿主增量内容跑装饰。
+          // 指纹不一致就按已缓存内容重渲：重设 kind、保留块外内容（M1 的 personaRoots
+          // 口径，插件自生成节点不重复追加）并在收尾跑 decorateStructured。
+          if (!personaDomFingerprintMatches(markdown, cached.fingerprint)) {
+            return renderPersonaContent(markdown, cached.content, config, cached.envelopeText)
+          }
+          if (markdown.getAttribute(PERSONA_KIND_ATTR) === cached.kind && personaContentSignature(cached.content, config) === cached.signature) {
+            // M5：指纹一致（宿主没动过 DOM）也要补一次装饰再早退——装饰幂等，
+            // 早退路径修复前完全不跑 decorateStructured，宿主增量内容会裸奔。
+            decorateStructured(markdown)
+            return cached.kind
+          }
           return renderPersonaContent(markdown, cached.content, config, cached.envelopeText)
         }
-        if (markdown.getAttribute(PERSONA_ERROR_ATTR) === '1') return 'error'
         if (markdown.getAttribute(PERSONA_PENDING_ATTR) === '1') return 'pending'
         if (isLegacyPersonaMarkdown(markdown, flow)) {
           dropPersonaHead(flow)
@@ -3709,13 +3856,11 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         dropPersonaHead(flow)
         if (markdown.querySelector?.('.md-code-block')) {
           clearPersonaPending(markdown)
-          markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
           markdown.setAttribute(PERSONA_KIND_ATTR, 'code')
           decorateStructured(markdown)
           return 'code'
         }
         // 普通回复/旧格式没有 persona 块：保留原文，走 legacy 排版；只有块存在但非法才 error。
-        markdown.removeAttribute?.(PERSONA_ERROR_ATTR)
         markdown.removeAttribute?.(PERSONA_PENDING_ATTR)
         decorateStructured(markdown)
         return 'legacy'
@@ -3752,21 +3897,25 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         const positionMatch = message.match(/Unexpected non-whitespace character after JSON at position (\d+)/)
         if (positionMatch) {
           const pos = Number(positionMatch[1])
-          const base = (cleaned !== rawText ? cleaned : rawText)
-          if (Number.isFinite(pos) && pos > 0 && pos <= base.length) {
-            candidates.push(base.slice(0, pos))
-            candidates.push(base.slice(0, pos).replace(/\s+$/, ''))
+          // M20：position 是 JSON.parse 对 rawText 报的坐标（含不可见字符偏移）；cleaned 比
+          // rawText 少了 k 个被清洗的字符，直接按 pos 切 cleaned 会多切 k 个字符、候选携带
+          // 垃圾全部失效，本可救回的卡整条丢失。位置型切片一律用 rawText 原文
+          // （等价于按「位置之前被删的字符数」校正后再对 cleaned 切片）。
+          // 去尾 } 循环不涉及 position 坐标，沿用 cleaned，避免不可见尾随字符挡住 endsWith('}')。
+          if (Number.isFinite(pos) && pos > 0 && pos <= rawText.length) {
+            candidates.push(rawText.slice(0, pos))
+            candidates.push(rawText.slice(0, pos).replace(/\s+$/, ''))
           }
           for (let drop = 1; drop <= 3; drop++) {
-            const trimmedEnd = base.replace(/\s+$/, '')
+            const trimmedEnd = cleaned.replace(/\s+$/, '')
             if (trimmedEnd.endsWith('}')) candidates.push(trimmedEnd.slice(0, -drop))
           }
           // 中途闭合类：模型把根对象提前关掉（body 后面多一个 }），后续 table / suggestions / risk
           // 变成尾随内容。解析在 position 处停下时，尝试删掉该位置附近的一个 } 再解析。
           for (const at of [pos - 1, pos, pos - 2]) {
-            if (at < 0 || at >= base.length) continue
-            if (base[at] !== '}') continue
-            candidates.push(base.slice(0, at) + base.slice(at + 1))
+            if (at < 0 || at >= rawText.length) continue
+            if (rawText[at] !== '}') continue
+            candidates.push(rawText.slice(0, at) + rawText.slice(at + 1))
           }
         }
         // 内层引号转义放在结构修复之后：位置型错误（根对象提前闭合）必须先删错位的 }，
@@ -4043,7 +4192,14 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       }
       for (const markdown of markdowns) {
         if (managedOnly && !isPersonaManaged(markdown)) continue
-        renderPersonaMarkdown(markdown, personaModeState, undefined, options)
+        // M13：单个毒元素（宿主 DOM 异常，读属性即抛）不得中断整批渲染——毒元素之后的
+        // markdown 会全部不被渲染。quiet sweep 的整页兜底已有 try/catch（对齐其口径）：
+        // 单元素失败就地吞掉，批次继续，下一轮扫描 / quiet sweep 会重试。
+        try {
+          renderPersonaMarkdown(markdown, personaModeState, undefined, options)
+        } catch {
+          // 单 markdown 渲染失败不扩散。
+        }
       }
     }
 
@@ -5805,7 +5961,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
         document.body?.removeAttribute(THEME_ATTR)
         document.body?.removeAttribute(PERSONA_MODE_ATTR)
         removePersonaHeads(document)
-        for (const attr of [CARD_ATTR, CARD_TYPE_ATTR, ICON_ATTR, TONE_ATTR, LANG_ATTR, COLS_ATTR, CODE_ATTR, SKIP_ATTR, STATUS_ATTR, STATUS_TABLE_ATTR, LEAD_ATTR, ROW_ATTR, COL_ATTR, TAIL_ATTR, PERSONA_KIND_ATTR, PERSONA_FALLBACK_ATTR, PERSONA_ERROR_ATTR, PERSONA_PENDING_ATTR, GENERATED_ATTR]) {
+        for (const attr of [CARD_ATTR, CARD_TYPE_ATTR, ICON_ATTR, TONE_ATTR, LANG_ATTR, COLS_ATTR, CODE_ATTR, SKIP_ATTR, STATUS_ATTR, STATUS_TABLE_ATTR, LEAD_ATTR, ROW_ATTR, COL_ATTR, TAIL_ATTR, PERSONA_KIND_ATTR, PERSONA_FALLBACK_ATTR, PERSONA_PENDING_ATTR, GENERATED_ATTR]) {
           for (const element of document.querySelectorAll('[' + attr + ']')) element.removeAttribute(attr)
         }
         try {
@@ -5827,7 +5983,7 @@ body[data-ds-dark-theme] .dss-scope .dss-card-short > p:first-child > strong:fir
       document.body?.removeAttribute(THEME_ATTR)
       document.body?.removeAttribute(PERSONA_MODE_ATTR)
       removePersonaHeads(document)
-      for (const attr of [CARD_ATTR, CARD_TYPE_ATTR, ICON_ATTR, TONE_ATTR, LANG_ATTR, COLS_ATTR, CODE_ATTR, SKIP_ATTR, STATUS_ATTR, STATUS_TABLE_ATTR, LEAD_ATTR, ROW_ATTR, COL_ATTR, TAIL_ATTR, PERSONA_KIND_ATTR, PERSONA_FALLBACK_ATTR, PERSONA_ERROR_ATTR, PERSONA_PENDING_ATTR, GENERATED_ATTR]) {
+      for (const attr of [CARD_ATTR, CARD_TYPE_ATTR, ICON_ATTR, TONE_ATTR, LANG_ATTR, COLS_ATTR, CODE_ATTR, SKIP_ATTR, STATUS_ATTR, STATUS_TABLE_ATTR, LEAD_ATTR, ROW_ATTR, COL_ATTR, TAIL_ATTR, PERSONA_KIND_ATTR, PERSONA_FALLBACK_ATTR, PERSONA_PENDING_ATTR, GENERATED_ATTR]) {
         for (const element of document.querySelectorAll('[' + attr + ']')) element.removeAttribute(attr)
       }
     }

@@ -167,6 +167,10 @@ test('PersonaMode 合同上限：suggestions 0-5、risk 可选、table.rows 1-20
   assert.match(PERSONA_MODE_RULES, /不参与 A\/B\/C、a\/b\/c 编号/)
   assert.match(PERSONA_MODE_RULES, /`rows` 1-20 行/)
   assert.match(PERSONA_MODE_RULES, /必须交块：缺块不是合法结果/)
+  // M7：提示词承诺必须与实现一致——多个 persona 块实际是「按第一个出卡、其余按正文展开」
+  // （client.js 冲突检测齐全但从不显示「内容合同错误」，旧文案是对模型的虚假承诺）。
+  assert.match(PERSONA_MODE_RULES, /写了多个时按第一个出卡、其余按正文展开/)
+  assert.doesNotMatch(PERSONA_MODE_RULES, /内容合同错误/)
   assert.match(PERSONA_MODE_RULES, /任何回复都必须是信封/)
   // roadmap C：模型长会话里会拿 dsh-ui 当主卡，合同必须写死「不得替代三卡」。
   assert.match(PERSONA_MODE_RULES, /dsh-ui 只能旁挂在卡片之外/)
@@ -1304,7 +1308,7 @@ test('仓库边界：不 append 消息、不碰 pre-step / 工具服务、files 
   assert.equal(pkg.dsh.client.platform, 'web')
   assert.equal(pkg.exports['./client'], './lib/client.js')
   assert.match(pkg.engines.dsh, /0\.1\.7-rc\.2/)
-  assert.equal(pkg.engines.dsh, '>=0.1.7-rc.2 <0.4.0-0 || >=0.2.1-rc.0 <0.2.2')
+  assert.equal(pkg.engines.dsh, '>=0.1.7-rc.2 <0.4.0-0')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.2.1-rc.2'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.2.1-rc.3'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.2.1-rc.5'], 'compatible')

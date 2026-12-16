@@ -106,7 +106,7 @@ function render(html) {
 
 const texts = (markdown, selector) => [...markdown.querySelectorAll(selector)].map((element) => element.textContent.trim())
 
-test('1.4.2 要点整组都带 A/B/C/D 前缀：剥离后只剩插件那一套编号', () => {
+test('1.4.5 M4 取舍：要点空格形 A/B/C/D 前缀按语义正文保留，不再剥离', () => {
   const markdown = render(envelope({
     version: 1,
     kind: 'normal',
@@ -117,10 +117,12 @@ test('1.4.2 要点整组都带 A/B/C/D 前缀：剥离后只剩插件那一套�
   }))
   const points = texts(markdown, 'ol.dss-points li')
   assert.equal(points.length, 4)
-  assert.deepEqual(points, ['镜11 现在有前因后果了', '镜12 全程不跑偏', '镜13 别改', '镜14 收尾重复'])
+  // M4（仲裁定案）：空格不再算分隔符。「A 方案更稳」这类语义开头与模型自写序号在
+  // 空格形态上完全同构，形态规则分不开；误剥丢语义不可逆，双序号噪音可逆——宁可噪音。
+  assert.deepEqual(points, ['A 镜11 现在有前因后果了', 'B 镜12 全程不跑偏', 'C 镜13 别改', 'D 镜14 收尾重复'])
 })
 
-test('1.4.2 建议整组都带 1/2/3 前缀：同样剥离', () => {
+test('1.4.5 M4 取舍：建议空格形 1/2/3 前缀同样保留', () => {
   const markdown = render(envelope({
     version: 1,
     kind: 'normal',
@@ -128,10 +130,32 @@ test('1.4.2 建议整组都带 1/2/3 前缀：同样剥离', () => {
     suggestions: ['1 镜13 收尾删掉那句 CTA', '2 镜12 断句', '3 镜11 十几个和五个对不上'],
   }))
   assert.deepEqual(texts(markdown, '.dss-card-next li'), [
-    '镜13 收尾删掉那句 CTA',
-    '镜12 断句',
-    '镜11 十几个和五个对不上',
+    '1 镜13 收尾删掉那句 CTA',
+    '2 镜12 断句',
+    '3 镜11 十几个和五个对不上',
   ])
+})
+
+test('1.4.5 M4：语义开头（A 方案 / 1 个文件）成组出现也必须保留原文', () => {
+  const markdown = render(envelope({
+    version: 1,
+    kind: 'normal',
+    conclusion: { lead: '结论', points: ['A 方案更稳', 'B 方案省钱'] },
+    suggestions: ['1 个文件待审', '2 条风险待确认'],
+  }))
+  assert.deepEqual(texts(markdown, 'ol.dss-points li'), ['A 方案更稳', 'B 方案省钱'])
+  assert.deepEqual(texts(markdown, '.dss-card-next li'), ['1 个文件待审', '2 条风险待确认'])
+})
+
+test('1.4.5 M4：显式分隔序号（A、/ 1. / 2：）整组出现仍剥离', () => {
+  const markdown = render(envelope({
+    version: 1,
+    kind: 'normal',
+    conclusion: { lead: '结论', points: ['A、要点一', 'B、要点二'] },
+    suggestions: ['1. 建议一', '2. 建议二', '3. 建议三'],
+  }))
+  assert.deepEqual(texts(markdown, 'ol.dss-points li'), ['要点一', '要点二'])
+  assert.deepEqual(texts(markdown, '.dss-card-next li'), ['建议一', '建议二', '建议三'])
 })
 
 test('1.4.2 只有一条以 A 开头：判定为正常文本，不剥离', () => {
@@ -143,13 +167,13 @@ test('1.4.2 只有一条以 A 开头：判定为正常文本，不剥离', () =>
   assert.deepEqual(texts(markdown, 'ol.dss-points li'), ['A 方案更稳', '第二处要改', '第三处要改'])
 })
 
-test('1.4.2 只标了前两条（占多数）：只剥这两条，其余不动', () => {
+test('1.4.5 M4 取舍：只标了前两条（空格形占多数）也不剥，整组保留', () => {
   const markdown = render(envelope({
     version: 1,
     kind: 'normal',
     conclusion: { lead: '结论', points: ['A 第一条带前缀', 'B 第二条带前缀', '第三条没前缀', '第四条没前缀'] },
   }))
-  assert.deepEqual(texts(markdown, 'ol.dss-points li'), ['第一条带前缀', '第二条带前缀', '第三条没前缀', '第四条没前缀'])
+  assert.deepEqual(texts(markdown, 'ol.dss-points li'), ['A 第一条带前缀', 'B 第二条带前缀', '第三条没前缀', '第四条没前缀'])
 })
 
 test('1.4.2 只有一条建议且以 1 开头：单条不剥，保住正常正文', () => {

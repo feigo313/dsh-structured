@@ -1208,6 +1208,8 @@ test('PersonaMode：块外正文保留、其它代码块不误报、不可见字
   assert.equal(withOtherCode.markdown.getAttribute('data-dsh-persona-kind'), 'normal')
   assert.equal(withOtherCode.markdown.getAttribute('data-dsh-persona-error'), null)
   assert.equal(withOtherCode.markdown.querySelectorAll('[data-dsh-structured-card-type]').length, 3)
+  assert.equal(withOtherCode.markdown.querySelectorAll('.md-code-block').length, 1, '兄弟代码块保留')
+  assert.match(withOtherCode.markdown.textContent, /const x = 1/, '兄弟代码块内容存活')
 
   // C. 各种不可见字符都不能击穿解析。
   for (const [name, ch] of [
@@ -1241,6 +1243,62 @@ test('PersonaMode：块外正文保留、其它代码块不误报、不可见字
   assert.doesNotMatch(broken.markdown.textContent, /内容合同错误/)
   assert.doesNotMatch(broken.markdown.textContent, /"version"/, 'raw JSON must not be shown')
   assert.match(broken.markdown.textContent, /未按合同|格式/, 'quiet notice must appear instead of raw JSON')
+})
+
+test('1.4.5 M1/M2/M6：信封外兄弟代码块、降级文档块、同段尾随文字都必须存活', () => {
+  const harness = makeHarness(baseState, async () => true)
+  const tone = JSON.stringify({ schema: 'dsh-structured/tone@1', prefix: '', style: '搞怪', suffix: '', skipIn: ['code', 'diff', 'error', 'short', 'table'] })
+  harness.plugin.__test.setPersonaModeConfig({ personaEnabled: true, persona: tone, personaName: 'N', personaSignature: 'S', personaAvatar: '' })
+  const flowFor = (html) => {
+    const flow = harness.document.createElement('div')
+    flow.setAttribute('data-chat-flow-kind', 'assistant-step')
+    flow.setAttribute('data-chat-node-key', 'm126-' + Math.random())
+    const slot = harness.document.createElement('div')
+    slot.setAttribute('data-slot', 'conversation.chat.node')
+    const markdown = harness.document.createElement('div')
+    markdown.className = '_markdown_preview'
+    markdown.innerHTML = html
+    slot.appendChild(markdown)
+    flow.appendChild(slot)
+    harness.document.body.appendChild(flow)
+    harness.plugin.__test.decorate(flow)
+    return { flow, markdown }
+  }
+  const jsBlock = personaBlock('const x = 1', 'js')
+  const seatWrap = (payload) => `<div class="_fenceSeat_13jw0_146"><div class="md-code-block"><div class="bannerWrap"><div data-code-block-banner><span class="_heading_persona">persona</span></div></div><div data-code-block-content><pre>${payload}</pre></div></div></div>`
+  const jsonBlock = '<div class="md-code-block"><div class="bannerWrap"><div data-code-block-banner><span class="_heading_json">json</span></div></div><div data-code-block-content><pre>{ "name": "my-pkg", "version": "2.1.0" }</pre></div></div>'
+
+  // M1-a：信封后兄弟普通代码块（修复前被静默销毁）。
+  const after = flowFor(personaBlock(personaNormalPayload) + jsBlock)
+  assert.equal(after.markdown.getAttribute('data-dsh-persona-kind'), 'normal')
+  assert.equal(after.markdown.querySelectorAll('.md-code-block').length, 1, '信封后兄弟块保留')
+  assert.match(after.markdown.textContent, /const x = 1/, '信封后兄弟块内容存活')
+
+  // M1-b：信封前兄弟普通代码块。
+  const before = flowFor(jsBlock + personaBlock(personaNormalPayload))
+  assert.equal(before.markdown.getAttribute('data-dsh-persona-kind'), 'normal')
+  assert.equal(before.markdown.querySelectorAll('.md-code-block').length, 1, '信封前兄弟块保留')
+  assert.match(before.markdown.textContent, /const x = 1/, '信封前兄弟块内容存活')
+
+  // M1-c：fenceSeat 包裹信封 + 兄弟块：seat 整树排除（原始 JSON 不残留），兄弟块存活。
+  const seated = flowFor(seatWrap(personaNormalPayload) + jsBlock)
+  assert.equal(seated.markdown.getAttribute('data-dsh-persona-kind'), 'normal')
+  assert.match(seated.markdown.textContent, /const x = 1/, 'seat 场景兄弟块内容存活')
+  assert.doesNotMatch(seated.markdown.textContent, /"version"/, 'seat 内原始 JSON 不得残留')
+
+  // M2：坏信封降级 + 含 "version": 的普通 json 文档块：修复前被 /"version":/ 整块误删。
+  const degraded = flowFor(personaBlock('{"version":1,"kind":"text"}') + jsonBlock)
+  harness.flushPersonaErrors()
+  assert.equal(degraded.markdown.getAttribute('data-dsh-persona-kind'), 'legacy')
+  assert.equal(degraded.markdown.querySelectorAll('.md-code-block').length, 1, '普通 json 文档块不得被误删')
+  assert.match(degraded.markdown.textContent, /my-pkg/, '文档块内容存活')
+
+  // M6：裸信封 + 同段尾随文字：尾随存活、原文不露出、卡片照出。
+  const bare = flowFor('<p>' + personaNormalPayload + '——以上就是结果，请查收。</p>')
+  assert.equal(bare.markdown.getAttribute('data-dsh-persona-kind'), 'normal')
+  assert.match(bare.markdown.textContent, /请查收/, '同段尾随文字存活')
+  assert.doesNotMatch(bare.markdown.textContent, /"version":1/, '裸信封原文不得露出')
+  assert.equal(bare.markdown.querySelectorAll('[data-dsh-structured-card-type]').length, 3, '卡片照出')
 })
 
 test('PersonaMode：字段内裸写 ASCII 双引号不截断、按完整信封渲染', () => {

@@ -7,7 +7,7 @@
 #   includeSubagents 是否也给子代理会话注入（默认 false，子代理产出不直接面向用户）
 #   genui            auto | on | off；auto 检测到 dsh-genui 才追加 dsh-ui 路由（默认 auto）
 #   theme            deepseek | codex | anthropic；客户端主题 token（默认 deepseek）
-#   visual           是否启用客户端视觉层（默认 true；由插件设置页切换，不写 state.json）
+#   visual           客户端视觉层（默认 true）；1.2.0 起恒定开启、设置页开关已删，字段仅为旧配置兼容保留，false 不再停用视觉层（也不写 state.json）
 #
 # 需要改默认值时，在 profile 的 cordis.patch.yml 里覆盖同一行（整份 config 替换，不是深合并）：
 #   - id: dsh-structured

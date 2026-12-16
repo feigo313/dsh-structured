@@ -17,6 +17,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Committed lib must match src build
+        run: node scripts/build.mjs && git diff --exit-code HEAD -- lib/
       - name: Unit tests
         run: npm test
       - name: Package dry-run
