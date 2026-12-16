@@ -85,7 +85,7 @@ When using a separate test profile during development, `dsh plugin --profile <te
 
 ### Compatibility gates
 
-This package declares the `@deepseek-ai/schemastery` peer: `Config` (theme/themeCustom/contentDepth/defaultEnabled/includeSubagents/genui + personaEnabled/personaHeadEnabled/personaInnerOsEnabled/persona/personaRevision/personaName/personaSignature/personaAvatar; `visual` / `tailReminder` are kept for compatibility only) is used to generate the settings form; this is a host-provided service, not a gate. The real gate is `engines.dsh` (`>=0.1.7-rc.2 <0.4.0-0 || >=0.2.1-rc.0 <0.2.2`, covering 0.3.x and 0.2.1 prereleases), read by `dsh-app-boot` when `engines.dsh` is present; `dsh.compatibility.dshReleases` is advisory. Tested against DSH CLI `0.1.7-rc.2`, desktop `0.2.1-rc.2`, `0.2.1-rc.5` and `0.2.2-rc.5` (2026-11-22, host FileVersion read directly; desktop loading 1.2.0: single-page settings / cards / tables / theme render correctly (2026-11-26 on a real machine)); `0.2.1-rc.3` / `0.3.0-rc.1` are declarative compatibility (the systemPrompt / commands / configForms / plugins.bundle.config surfaces the plugin relies on are stable host services, with no breaking-change announcements).
+This package declares the `@deepseek-ai/schemastery` peer: `Config` (theme/themeCustom/contentDepth/defaultEnabled/includeSubagents/genui + personaEnabled/personaHeadEnabled/personaInnerOsEnabled/persona/personaRevision/personaName/personaSignature/personaAvatar; `visual` / `tailReminder` are kept for compatibility only) is used to generate the settings form; this is a host-provided service, not a gate. The real gate is `engines.dsh` (`>=0.1.7-rc.2 <0.4.0-0`, covering 0.3.x and 0.2.1 prereleases), read by `dsh-app-boot` when `engines.dsh` is present; `dsh.compatibility.dshReleases` is advisory. Tested against DSH CLI `0.1.7-rc.2`, desktop `0.2.1-rc.2`, `0.2.1-rc.5` and `0.2.2-rc.5` (2026-11-22, host FileVersion read directly; desktop loading 1.2.0: single-page settings / cards / tables / theme render correctly (2026-11-26 on a real machine)); `0.2.1-rc.3` / `0.3.0-rc.1` are declarative compatibility (the systemPrompt / commands / configForms / plugins.bundle.config surfaces the plugin relies on are stable host services, with no breaking-change announcements).
 
 ## Usage
 
@@ -330,4 +330,4 @@ ACCEPTANCE.md                3-line acceptance record
 
 ---
 
-**Package version:** this repository currently ships **1.4.5** (`package.json`). The install examples above keep the `1.2.0` release they were verified against.
+**Package version:** this repository currently ships **1.4.6** (`package.json`). The install examples above keep the `1.2.0` release they were verified against.

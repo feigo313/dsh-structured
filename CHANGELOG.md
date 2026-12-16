@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.4.6 — 2026-12-16
+
+**English**
+- **All 20 findings from the first systematic A/B adversarial audit are fixed**, each with regression tests (220 → 234). Lane A deep-read rendering logic, lane B ran adversarial/release-chain probes, and an independent arbitration pass reproduced every finding before anything was changed.
+- **Envelope-adjacent code blocks are no longer deleted (high)**: ordinary fenced code blocks written before/after a persona envelope were silently wiped because the "outside content" filter excluded any node matching `.md-code-block`. The filter is now a persona-subtree whitelist; prose and real code blocks outside the envelope survive.
+- **Quadratic text scanning eliminated (high)**: the literal `<persona>` tag scanner rescanned every text node per mutation (O(opens × length)); a crafted 2 MB reply froze the main thread for 26.9 s in probes, repeating every 300 ms quiet sweep. An O(n) closing-tag pre-check now skips nodes without a closing tag (2 MB → 4 ms; normal messages still 0 ms).
+- **Salvage chain widened (medium)**: array-shaped truncated envelopes now balance `]`/`}` by bracket type, so points/suggestions/table salvage works again; the degraded path no longer deletes ordinary json blocks that merely contain `"version":`; leading-index stripping no longer eats semantic first characters (`"A 方案更稳","B 方案省钱"` survives); invisible-character cleanup now corrects JSON error positions before slicing; render-cache early returns re-run decoration and invalidate stale fingerprints by content hash.
+- **Robustness and cleanup (low)**: bare-envelope removal keeps trailing prose in the same paragraph; innerOs length is unified to code points on both strict and lenient paths; lenient table restore no longer silently drops over-length row cells; incremental decoration is try/catch-wrapped per batch; the unreachable PERSONA_ERROR pipeline and dead helpers were removed; the dual-persona conflict copy now describes actual behavior (first block renders as the card, the rest unfold as prose).
+- **Release chain hardening**: eslint is wired into CI for the first time (0 errors / 21 warnings cap — previously the config existed but no script or CI step ever ran it); the lib/src consistency test no longer self-heals drift (pretest rebuild is now followed by a compare against git HEAD, plus a dedicated CI step); `engines.dsh` dual clause merged into one equivalent range (semver cross-checked, 0 diff on host `includePrerelease` semantics); marketplace listing template synced with drift-guard assertion; `cordis.patch.yml` visual comment now matches actual behavior.
+- **Regression**: 234/234 tests pass (net +14), `desktop-check` 28/28 PASS, lint 0 errors / 21 warnings, pack 69 files.
+
+### 中文
+- **首次系统性 A/B 对抗审计确认的 20 条缺陷全部修复**，每条带回归测试（220 → 234）。A 路深读渲染逻辑、B 路跑对抗/发布链路探针，仲裁逐条独立复现后才动修复。
+- **信封相邻代码块不再被删（高）**：写在 persona 信封前后的普通围栏代码块，被「块外内容」过滤器按 `.md-code-block` 一律排除而静默吞掉；过滤器改为只排除 persona 子树白名单，正文与真实代码块原样保留。
+- **消灭二次方文本扫描（高）**：字面量 persona 标签扫描器对每个文本节点按 opens×长度重扫，探针实测 2 MB 恶意回复冻结主线程 26.9 s，且 quiet sweep 每 300 ms 重复；现加 O(n) 闭合标签预检（2 MB → 4 ms，正常消息 0 ms 不变）。
+- **抢救链放宽（中）**：数组形截断信封按括号类型补 ]/}（points / 建议 / 表格抢救可用）；降级路径不再误删仅含 `"version":` 的普通 json 块；序号剥离不再吃语义首字符（`"A 方案更稳","B 方案省钱"` 存活）；不可见字符清洗后先校正 JSON 错误位置再切片；渲染缓存早退补跑装饰、并按内容指纹失效陈旧缓存。
+- **健壮性与清理（低）**：裸信封整节点删除保留同段尾随正文；innerOs 长度严格/宽松双路径统一按码点；宽松表格还原不再静默丢超长行单元格；增量装饰按批 try/catch；不可达的 PERSONA_ERROR 管道与死 helper 清除；双 persona 冲突文案改为如实描述（第一块出卡、其余按正文展开）。
+- **发布链路加固**：eslint 首次接入 CI（0 errors / 21 warnings 上限——此前 config 存在但从未执行）；lib/src 一致性测试去恒真（pretest 重建后与 git HEAD 对拍 + CI 独立 step）；`engines.dsh` 双析取支合并为等价单区间（semver 对拍 0 差异）；市场 listing 模板同步并加防漂移断言；`cordis.patch.yml` visual 注释改写为现状。
+- **回归**：234/234（净增 14）、`desktop-check` 28/28、lint 0 errors / 21 warnings、pack 69 文件。
+
 ## 1.4.5 — 2026-12-15
 
 **English**
