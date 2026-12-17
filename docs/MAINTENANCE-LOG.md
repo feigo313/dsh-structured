@@ -1256,3 +1256,13 @@
 - **③ 市场**：上游 main `3175e6f7f55caeb7e6189fa2f5150cfbe64ca079`（当时 listing 仍为 v1.4.5，1.4.6 PR #23614 仍 open）；fork `feigo313/awesome-dsh-plugin` 新建分支 `update-dsh-structured-1.4.7`（commit `d9d1021853`，只改 `data/plugins/feigo313__dsh-structured.yml` 的 tarball 行 v1.4.5→v1.4.7，保留 CRLF）→ **PR [#23777](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23777) open**，review/merge 由上游维护者处理。
 - **Desktop 热修**：发布前已备份原 `lib/index.js`、`src/index.js`、`package.json` 到 `~/.dsh/maintenance/dsh-structured-hotswap-20261216-231803`；热替换后经 `dsh-restart` 重启并读会话日志验证。安装元数据仍 1.4.6，运行 lib 与 1.4.7 发布构建同 SHA-256 (`6AD682918ECC…`)；后续可经插件管理器升级到官方 1.4.7。
 - **consent 闸门**：用户本轮明确「push一下 速度！」；按全局/仓库钩子约定写入 `~/.zcode/push-consent`（30 分钟窗口），未绕过钩子；GitHub API 兜底不依赖本地 git push。
+
+## 2026-12-17 · 每日巡检（第 82 轮；无新 issue/PR，1.4.7 三端齐平，宿主已装 0.3.0-rc.3）
+
+- **触发**：定时巡检（10:00 schedule）。
+- **issue 水位**：open 0 / 未决 0；5 个 issue（#1/#2/#4/#5/#6）全部 CLOSED；dsh-structured 仅 PR #3（0.9.6，10-25 MERGED），无新 issue/PR；无产品想法类条目需上报。本轮无需复现/修复。
+- **线上快照（现查验证）**：npm `dist-tags.latest = 1.4.7`（registry.npmjs.org 直查），`dsh-structured@1.4.7` `dist.shasum = 1b06c654d34119240b45453d81004b9ef5776de6`；GitHub Release `v1.4.7` 非 draft / 非 prerelease，资产 `dsh-structured-1.4.7.tgz` 1,965,769 B、digest `sha256:57e095ef…`、下载 4；tag `v1.4.7` tag object `6e58ad2f891421942008b2996585e39796784be5`。CI 最新 `49835231976`（head `fbd4713`，docs: release record 1.4.7）success 16s，上一轮 `49834045653`（head `0ee1c4e`，release: 1.4.7）success 17s。
+- **市场端（三端齐平确认）**：上游 PR **#23777（v1.4.7）已 MERGED**（2026-12-16T19:59:33Z）；listing `data/plugins/feigo313__dsh-structured.yml` 现核 tarball 行 = `releases/download/v1.4.7/dsh-structured-1.4.7.tgz`。1.4.6 的 PR #23614 已被取代 CLOSED（未合并）。
+- **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.3.0-rc.3 / next=0.3.0-rc.3 / alpha=0.3.0-alpha.1`；本机卸载注册表 DisplayVersion 已从 rc.2 前进到 **0.3.0-rc.3**。package.json `dsh.compatibility.dshReleases` 已含 `"0.3.0-rc.3": "compatible"`（随 1.4.7 发布），engines `>=0.1.7-rc.2 <0.4.0-0` 覆盖；`node scripts/desktop-check.mjs` **30 PASS**，含「真实宿主版本已登记兼容 — 0.3.0-rc.3」。无更新的正式版（0.2.3 线仍无 stable 进入 dist-tags），不启动 0.2.3.x 适配清单、不改 dshReleases。
+- **本地台账**：fetch 后本地线与远端分叉（本地 `72dd70a` 等 3 笔与远端 `0ee1c4e`+`fbd4713` 树完全一致，`git diff --stat HEAD origin/main` 为空、tree 同为 `db43627`）→ `git reset --hard origin/main` 对齐到 `fbd4713`，本地 main 与 origin/main 齐平、工作区干净；本条日志 commit 后本地领先 1、未 push。
+- **验证数字**：本轮无代码改动（`npm test` 未重跑）；只读核查 + desktop-check 30 PASS + 日志 commit。未 push / tag / Release / npm publish / 市场 PR。
