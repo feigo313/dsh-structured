@@ -1278,6 +1278,17 @@
 - **触发判据**：`latest` 仍为 rc.3、rc.4 只在 `next`（预发布），0.2.3 线无正式版进入 dist-tags，不触发「更新正式版/按 0.2.3 清单适配」；`docs/MAINTENANCE-DSH-0.2.3-ALPHA.md` 现不存在故亦无可执行清单。待办：等 Boss 批准后在下一版 `package.json` 的 `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.4": "compatible"` 并重跑 desktop-check（预期 30 PASS）。
 - **验证数字**：本轮无代码改动（`npm test` 未重跑）；只读核查 + desktop-check 29 PASS / 1 FAIL + 日志 commit。未 push / tag / Release / npm publish / 市场 PR、未改 dshReleases。
 
+## 2026-12-23 · 每日巡检（第 88 轮；无新 issue/PR 变化，1.4.7 三端齐平；DSH 持平 rc.4 仍未登记）
+
+- **触发**：定时巡检（10:00 schedule）。
+- **issue 水位**：open 0 / 未决 0；5 个 issue（#1/#2/#4/#5/#6）全部 CLOSED；#4 最后更新仍为 2026-12-21T01:51:07Z（无新增评论），无需动作。dsh-structured 仅 PR #3（0.9.6，10-25 MERGED），无新 issue/PR；无产品想法类条目需上报。本轮无需复现/修复。
+- **线上快照（现查验证）**：npm `dist-tags.latest = 1.4.7`（registry.npmjs.org 直查），`dsh-structured@1.4.7` `dist.shasum = 1b06c654d34119240b45453d81004b9ef5776de6`；Release `v1.4.7` 非 draft / 非 prerelease，资产 `dsh-structured-1.4.7.tgz` 1,965,769 B、digest `sha256:57e095ef…`、下载 36（上轮 30）；CI 最新仍为 `49835231976`（head `fbd4713`，docs: release record 1.4.7）success、`49834045653`（head `0ee1c4e`）success；本地未 push 故无新 run。市场 PR `#23777`（v1.4.7）MERGED，listing tarball 行经 API 现核为 `releases/download/v1.4.7/dsh-structured-1.4.7.tgz`；桌面已装插件元数据 `dsh-structured@1.4.7`（只读）。三端齐平无变化。
+- **本地台账**：HEAD `43b14e1`（上轮巡检日志），`main...origin/main [ahead 6]`（`33fc3bb`/`e4adf2f`/`8f28fc4`/`cc96c56`/`f69ad00`/`43b14e1` 六枚巡检日志待推），工作区干净；本轮日志 commit 后本地领先 7、未 push。
+- **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.3.0-rc.4 / next=0.3.0-rc.4 / alpha=0.3.0-alpha.1`——与上轮持平；本机卸载注册表 DisplayVersion `0.3.0-rc.4`，`D:\DeepSeek Harness\resources\app.asar` 仍 244,857,702 B / mtime 2026-12-19 13:30:00 / sha256 `E58923FA81B968D98231833781348B02B5930DEE1E59684DA24FD5AAC6C9C5A5`（无新变化），`ver.mjs` 现读 desktop-runtime / `@deepseek-ai/dsh` / desktop 均 `0.3.0-rc.4`。`package.json` 的 `dshReleases` 仍只登记到 `0.3.0-rc.3`，**rc.4 未登记** → `node scripts/desktop-check.mjs` **29 PASS / 1 FAIL**，唯一 FAIL＝「真实宿主版本已登记兼容 — 0.3.0-rc.4」。按本轮提示（不自动发版、不自行修改 dshReleases）**未改 `package.json`**、未发版。
+- **rc.4 兼容复核（今日重跑）**：`semver.satisfies('0.3.0-rc.4', '>=0.1.7-rc.2 <0.4.0-0', {includePrerelease:true}) = true`（不带该项 false），engines 放行；`GRA1Wq_markdown`、`GRA1Wq_fenceSeat`、`md-code-block`、`data-code-block-banner`、`data-code-block-content`、`data-streaming`、`data-chat-running` 等令牌在当前 asar 命中。**判定沿用：运行兼容、无需代码 patch，只欠一行登记元数据。**
+- **触发判据**：rc.4 仍为预发布版，0.2.3 线无正式版进入 dist-tags，「比已登记更新的正式版、按 0.2.3 清单适配」未触发；但 `latest` 指向未登记的 rc.4、desktop-check 仍红。待办不变＝等 Boss 拍板在下一版 `package.json` 的 `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.4": "compatible"`，重跑 desktop-check（预期 30 PASS）。
+- **验证数字**：本轮无代码改动（`npm test` 未重跑）；只读核查 + desktop-check 29 PASS / 1 FAIL + 日志 commit。未 push / tag / Release / npm publish / 市场 PR、未改 dshReleases。
+
 ## 2026-12-22 · 每日巡检（第 87 轮；无新 issue/PR 变化，1.4.7 三端齐平；DSH 持平 rc.4 仍未登记）
 
 - **触发**：定时巡检（10:00 schedule；本轮采样 15:19 起）。
