@@ -22,14 +22,14 @@ test('pack：鲸鱼娘 JSON/许可/署名随包，1.0 草稿不随包', () => {
   assert.equal(files.length, 70, 'pack file count must match 1.4.7 dev (1.4.6 had 69; new test/reminder-turn-stability.test.mjs makes 70)')
   // 体积断言带 16 KB 容差：tar 条目的平台元数据（权限位等）让同一内容在
   // Linux CI 与本地 Windows 上相差 ~137 B，精确字节断言跨平台不稳定。
-  // 本地基线为 2026-12-16 1.4.6 发版态（A/B 审计修复全部入包 + CHANGELOG/ACCEPTANCE/
-  // README 版本行/市场模板随包；1,961,215 / 3,156,290，文件数 69）；
-  // 上一基线 2026-12-16 全车道修复后终值为 1,958,343 / 3,150,122；
+  // 本地基线为 2026-12-24 1.4.8 发版态（仅元数据：dshReleases 登记 rc.4/rc.5，
+  // CHANGELOG/ACCEPTANCE/README 版本行随包，分析文档已排除；1,966,470 / 3,173,085，文件数 70）；
+  // 1.4.7 发版态为 1,965,769 / 3,170,782；1.4.6 发版态为 1,961,215 / 3,156,290（文件数 69）；
   // 1.4.5 发版态为 1,944,114 / 3,110,272；1.4.4 开发态为 1,937,636 / 3,090,345；
   // 1.4.2 为 1,932,319 / 3,073,576；1.4.1 为 1,929,825 / 3,063,278；1.3.11 为 1,924,256 / 3,048,103；
-  // CI 以 16 KB 容差校验。
-  const PINNED_SIZE = 1961215
-  const PINNED_UNPACKED = 3156290
+  // CI 以 16 KB 容差校验（1.4.7 的 16,492 B 增量已贴近容差上沿；1.4.8 文档增量超过后按发版态重钉）。
+  const PINNED_SIZE = 1966470
+  const PINNED_UNPACKED = 3173085
   const TOLERANCE = 16384
   assert.ok(
     Math.abs(parsed[0].size - PINNED_SIZE) <= TOLERANCE,
