@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.8 — 2026-12-24
+
+**English**
+- **DSH 0.3.0-rc.5 compatibility declared**: `dsh.compatibility.dshReleases` now registers `0.3.0-rc.4` and `0.3.0-rc.5` as `compatible`. Both releases were checked against the official desktop payloads: rc.4 → rc.5 changes no API, DOM anchor, slot, or CSS variable used by this plugin, and the rc.5 host accepts the existing `engines.dsh` range. The 0.4.0 line stays outside the declared range on purpose; no 0.4 compatibility is claimed in this release.
+- **No runtime code changes**: metadata only (`package.json`, README version lines, marketplace listing template, CHANGELOG/ACCEPTANCE). The 0.4.0-alpha.1 analysis lives in `docs/HOST-COMPAT-0.4.0.md` and is excluded from the npm package.
+- **Regression**: 236/236 tests pass, lint 0 errors / 21 warnings, `desktop-check` 30/30 PASS on installed rc.5, pack 70 files.
+
+### 中文
+- **登记 DSH 0.3.0-rc.5 兼容**：`dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.4": "compatible"` 与 `"0.3.0-rc.5": "compatible"`。两版均对照官方桌面安装包核实：rc.4 → rc.5 未改动本插件使用的 API、DOM 锚点、slot 与 CSS 变量，rc.5 宿主放行现有 `engines.dsh`；0.4.0 线仍刻意留在声明范围之外，本版不声明任何 0.4 兼容。
+- **不改运行时代码**：本版仅元数据（`package.json`、README 版本行、市场模板、CHANGELOG/ACCEPTANCE）。0.4.0-alpha.1 分析存于 `docs/HOST-COMPAT-0.4.0.md`，不打进 npm 包。
+- **回归**：236/236 测试通过，lint 0 errors / 21 warnings，已安装 rc.5 上 desktop-check 30/30 PASS，pack 70 文件。
+
 ## 1.4.7 — 2026-12-16
 
 **English**
