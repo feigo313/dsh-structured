@@ -157,6 +157,7 @@ dsh plugin --profile <profile> add dsh-structured@x.y.z
 | 序号 | 发现日 | 缺陷 | 证据 | 状态 |
 | --- | --- | --- | --- | --- |
 | 1 | 2026-12-16 | DSH 0.3.0-rc.3 兼容声明（只改元数据：`package.json` → `dsh.compatibility.dshReleases` 追加 `"0.3.0-rc.3": "compatible"`，不改代码） | 官方 rc.3 安装包离线拆 asar：desktop-runtime 与 `@deepseek-ai/dsh` 均为 0.3.0-rc.3；插件依赖的 primitives / ui-chat / ui-conversation / ui-settings / ui-slots / ui-plugin-market / web-app / base 等编译产物与 rc.2 逐字节一致；宿主 semver 门禁（`includePrerelease: true`）判 `engines.dsh` 满足。详见 `docs/MAINTENANCE-LOG.md` 2026-12-16 rc.3 条 | **已随 1.4.7 发出（2026-12-16）**：`package.json` 已登记 rc.3，CHANGELOG / ACCEPTANCE 同步；npm 1.4.7、GitHub v1.4.7 已上线，市场 PR #23777 open |
+| 2 | 2026-12-24 | DSH 0.3.0-rc.4 / rc.5 兼容声明（仅元数据：`dshReleases` 追加两版、`package.json` 1.4.7→1.4.8、README/市场模板/CHANGELOG/ACCEPTANCE 同步；不改运行时代码，`engines.dsh` 与 0.4 线均不动） | 官方 stable/develop 安装包拆 asar 对拍：rc.4→rc.5 未改本插件使用的 API、DOM 锚点、slot、CSS 变量；本机已升 rc.5 并真实加载；`desktop-check` 30/30 PASS。0.4.0-alpha.1 评估见 `docs/HOST-COMPAT-0.4.0.md`（不入 npm 包）。详见 `docs/MAINTENANCE-LOG.md` 2026-12-24 条 | **已随 1.4.8 三端发布（2026-12-24）**：GitHub v1.4.8、npm `latest=1.4.8`、市场 PR #25980 open |
 
 > 三条为同一统一修复（按内容定宽 + 尾列封顶）；按 12.0 计 3 条、1.1.6 可发（仍需 Boss 点头 + consent token）。
 
