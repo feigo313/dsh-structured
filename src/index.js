@@ -129,7 +129,7 @@ export const PERSONA_WRAPPER_HEAD = [
 export const PERSONA_WRAPPER_TAIL = '【风格数据结束】'
 export const TONE_ANCHOR = [
   '本轮按已启用的表达风格执行；结构 / 事实 / 安全优先。',
-  '发送前自检：短答只交 kind=short；代码 / diff / 报错不交 persona 内容块；其余回复必须交 persona 块，缺块不是合法结果；否则最后一行保留收尾。',
+  '发送前自检：短答只交 kind=short；代码 / diff / 报错 / GenUI / 提示词等可复制成品不交 persona 内容块（可复制成品用带语言标签的代码块按原格式输出）；其余回复必须交 persona 块，缺块不是合法结果；否则最后一行保留收尾。',
 ].join(String.fromCharCode(10))
 
 
@@ -144,7 +144,7 @@ export const TONE_ANCHOR = [
  */
 export const PERSONA_MODE_RULES = [
   '【PersonaMode 内容合同】',
-  '只输出一个 ```persona fenced block，块内单个 JSON；块外无文字、无标题、无 Markdown 卡片、无前后缀。身份头、卡片、收尾由插件渲染。',
+  '常规回复只输出一个 ```persona fenced block，块内单个 JSON；块外无文字、无标题、无 Markdown 卡片、无前后缀（不交块的例外见下）。身份头、卡片、收尾由插件渲染。',
   '',
   'normal：{"version":1,"kind":"normal","conclusion":{"lead":"一句话结论","points":["要点一","要点二"]},"suggestions":["行动"],"risk":"风险"}',
   'short：{"version":1,"kind":"short","text":"短答"}',
@@ -163,10 +163,11 @@ export const PERSONA_MODE_RULES = [
   '- 表格尾列是状态 / 备注列：≤12 个汉字；具体解释放中间列。',
   '- 卡片标签固定为 结论 / 建议 / 风险，由插件渲染，模型不写。',
   '- 代码 / diff / 报错 / GenUI 不交 persona 内容块，按原格式输出。',
+  '- 提示词、命令、配置、JSON、SQL 等可复制的成品同样不交 persona 内容块：直接用带语言标签的代码块（如 `text` / `powershell`）按原格式输出，不要写进 conclusion / explanation / suggestions 的文本槽位，也不要用引用块或普通段落。',
   '- 普通汇报一律走 persona 块；dsh-ui 只能旁挂在卡片之外做图表 / 表单，不得替代结论、建议、风险三卡。',
   '- 高风险结论的 risk 保持中性；事实优先，不编造。',
-  '- 任何回复都必须是信封：一句话短答用 short；解释 / 诊断 / 复盘 / 汇报用 normal，不要用 short 规避结构；催进度 / 等待 / 报错说明可用 short 或 normal，不要因为内容短或没有结论就跳过。',
-  '- 必须交块：缺块不是合法结果，只是渲染兜底（这条回复就没有卡片）；整个回复只允许一个 persona 块，写了多个时按第一个出卡、其余按正文展开。',
+  '- 除代码 / diff / 报错 / GenUI / 可复制成品外，任何回复都必须是信封：一句话短答用 short；解释 / 诊断 / 复盘 / 汇报用 normal，不要用 short 规避结构；催进度 / 等待 / 报错说明可用 short 或 normal，不要因为内容短或没有结论就跳过。',
+  '- 必须交块：缺块不是合法结果，只是渲染兜底（这条回复就没有卡片）；上述例外不交块。整个回复只允许一个 persona 块，写了多个时按第一个出卡、其余按正文展开。',
   '- 不为了格式加内容；卡片之外不写导语、总结或填充句。',
 ].join(String.fromCharCode(10))
 
@@ -253,7 +254,7 @@ export function contentContractRules(contentDepth = 'general', options = {}) {
  * 一旦漏了整条回复就降级成普通文字、没有卡片。内容合同激活即注入，人格开关不影响。
  */
 export const PERSONA_REMINDER_TEXT = [
-  '提醒：本轮回复仍然只有一个 ```persona fenced block，块外不写正文、标题或 Markdown 卡片；短回复 / 催进度 / 解释 / 报错说明同样用 short 或 normal，省略信封不是合法结果（只会降级成普通文字、没有卡片）。字段：normal / table 要有 conclusion；suggestions 0-5 条，没有建议就省略或写空数组；risk 可选，有风险才写一句话，没有就省略或写空串；需要展开解释时加 explanation（analogy / example 至少一项）；最后一个 } 不能漏——少写一段就少一张卡；`points` / `suggestions` 每条正文不要自带编号前缀（插件会加 A/B/C 与 1/2/3，别叠成两套）。',
+  '提醒：除代码 / diff / 报错 / GenUI 与提示词、命令、配置等可复制成品外（这些不交 persona 块，直接用带语言标签的代码块按原格式输出，不写进卡片槽位，也不要用引用块或普通段落），本轮回复只有一个 ```persona fenced block，块外不写正文、标题或 Markdown 卡片；短回复 / 催进度 / 解释 / 报错说明同样用 short 或 normal，省略信封不是合法结果（只会降级成普通文字、没有卡片）。字段：normal / table 要有 conclusion；suggestions 0-5 条，没有建议就省略或写空数组；risk 可选，有风险才写一句话，没有就省略或写空串；需要展开解释时加 explanation（analogy / example 至少一项）；最后一个 } 不能漏——少写一段就少一张卡；`points` / `suggestions` 每条正文不要自带编号前缀（插件会加 A/B/C 与 1/2/3，别叠成两套）。',
 ].join(String.fromCharCode(10))
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)

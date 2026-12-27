@@ -226,6 +226,24 @@ test('PersonaMode 合同：内容块 JSON，不是模型 Markdown 卡片', () =>
   assert.match(TONE_ANCHOR, /persona 内容块/)
 })
 
+test('PersonaMode 可复制成品：提示词等走带语言标签的代码块，不交 persona 块', () => {
+  // 1.2.0 合同取代 BUILTIN_STYLE_TEXT 时丢了「可复制内容用代码块」（旧规则第 6 条），
+  // 模型于是把整段提示词写进结论卡槽位。合同 / 自检 / 尾部提醒三处都要带同一例外，避免互相打架。
+  assert.match(PERSONA_MODE_RULES, /提示词、命令、配置、JSON、SQL 等可复制的成品同样不交 persona 内容块/)
+  assert.match(PERSONA_MODE_RULES, /带语言标签的代码块/)
+  assert.match(PERSONA_MODE_RULES, /不要写进 conclusion \/ explanation \/ suggestions/)
+  assert.match(PERSONA_MODE_RULES, /除代码 \/ diff \/ 报错 \/ GenUI \/ 可复制成品外，任何回复都必须是信封/)
+  assert.match(PERSONA_MODE_RULES, /上述例外不交块/)
+  assert.match(TONE_ANCHOR, /提示词等可复制成品不交 persona 内容块/)
+  assert.match(TONE_ANCHOR, /可复制成品用带语言标签的代码块按原格式输出/)
+  assert.match(PERSONA_REMINDER_TEXT, /可复制成品外（这些不交 persona 块/)
+  assert.match(PERSONA_REMINDER_TEXT, /带语言标签的代码块按原格式输出/)
+  // 合同激活时旧 BUILTIN_STYLE_TEXT 整段不注入（sectionText 短路），所以例外必须真的在合同里。
+  const contract = contentContractRules('general', {})
+  assert.match(contract, /可复制的成品同样不交 persona 内容块/)
+  assert.match(contract, /带语言标签的代码块/)
+})
+
 test('detectGenui：profile 清单不再作为 auto 依据，config 可强制', () => {
   const box = isolate()
   try {
