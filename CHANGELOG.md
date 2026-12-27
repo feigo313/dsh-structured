@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 — 2026-12-27
+
+**English**
+- **DSH 0.4.0 rc-series compatibility declared (metadata only)**: `engines.dsh` is widened from `>=0.1.7-rc.2 <0.4.0-0` to `>=0.1.7-rc.2 <0.5.0-0` so `dsh-app-boot` no longer skips the plugin on 0.4.0 releases; `dsh.compatibility.dshReleases` registers `0.4.0-rc.1` through `0.4.0-rc.5` as `compatible` after `0.3.0-rc.5` (older entries unchanged; no 0.4.0 final or alpha entry is added). `peerDependencies["@deepseek-ai/schemastery"]` stays `^3.18.0` (rc.1 bundles 3.21.0) and `engines.node` stays `>=22`.
+- **What was actually verified**: on the 0.4.0 line only `0.4.0-rc.1` is publicly obtainable at release time (official stable/develop feeds and npm list rc.1 only; installer URLs and `npm view` for rc.2–rc.5 return 404). Against the official rc.1 desktop payload the old `engines.dsh` made the host skip the plugin; with the widened range an isolated `DSH_HOME`/profile assembles the default `dsh-structured` config with empty stderr, and the static interface checks pass (see `docs/HOST-COMPAT-0.4.0.md` §9, excluded from the npm package). `0.4.0-rc.2`–`0.4.0-rc.5` are pre-registered by the Boss's explicit instruction to cover the whole rc series in one go; they are not released yet and will be re-verified version by version once officially published. Real 0.4 UI sessions were not run, so no UI pass is claimed; no runtime code changed (`lib/`, `src/`, CSS and `cordis.patch.yml` untouched). Bottom line: 1.5.0 declares support for the 0.4.0-rc.1~rc.5 range and the overall range `<0.5.0-0`; rc.1 isolation logic is verified, UI and rc2-5 remain to be verified.
+- **Synced**: `package.json` 1.4.8 → 1.5.0; marketplace listing tarball → `v1.5.0/dsh-structured-1.5.0.tgz`; README / README.zh version lines and compatibility paragraph; CHANGELOG / ACCEPTANCE / HANDOFF / docs. The engine-range assertion in `test/structured.test.mjs` follows the widened range and `test/pack.test.mjs` is re-pinned to the 1.5.0 release state.
+- **Regression**: 236/236 tests pass, lint 0 errors / 21 warnings, `desktop-check` 30/30 PASS (installed rc.5, explicit `--host-version 0.4.0-rc.1`, explicit `--host-version 0.4.0-rc.5`), theme-contrast 80/80 PASS, hue 12/12 PASS, pack 70 files / 1968679 B / unpacked 3180097 B.
+
+### 中文
+- **一次性声明 DSH 0.4.0 rc 全系列兼容（仅元数据）**：`engines.dsh` 由 `>=0.1.7-rc.2 <0.4.0-0` 放宽为 `>=0.1.7-rc.2 <0.5.0-0`，`dsh-app-boot` 不再在加载前跳过 0.4.0 版本的插件；`dsh.compatibility.dshReleases` 在 `0.3.0-rc.5` 后登记 `0.4.0-rc.1`～`0.4.0-rc.5` 为 `compatible`（旧条目不删不改，不额外登记 0.4.0 正式版或 alpha）。`peerDependencies["@deepseek-ai/schemastery"]` 保持 `^3.18.0`（rc.1 内置 3.21.0 已满足），`engines.node` 保持 `>=22`。
+- **实际验证口径**：0.4.0 线在发版时公开可获得的只有 `0.4.0-rc.1`（官方 stable/develop feed 与 npm 均仅 rc.1；rc.2–rc.5 的安装器 URL 与 `npm view` 均 404）。原 `engines.dsh` 在官方 rc.1 桌面安装包上被宿主跳过；放宽后在隔离 `DSH_HOME`/profile 中可组出 `dsh-structured` 默认配置且 stderr 为空，静态接口核对通过（见 `docs/HOST-COMPAT-0.4.0.md` §9，该文档不入 npm 包）。`0.4.0-rc.2`–`0.4.0-rc.5` 按 Boss 指令预登记以一次覆盖全系列，尚未发布，待官方发布后逐版复核实测。未在 0.4 真实界面实跑，不宣称 UI 已实测；无需改运行代码（`lib/`、`src/`、CSS、`cordis.patch.yml` 均未动）。结论口径：1.5.0 声明支持 0.4.0-rc.1~rc.5 区间及总范围 `<0.5.0-0`，已验 rc.1 隔离逻辑，UI/rc2-5 待验证。
+- **同步**：`package.json` 1.4.8 → 1.5.0；市场模板 tarball → `v1.5.0/dsh-structured-1.5.0.tgz`；README / README.zh 版本行与兼容段、CHANGELOG / ACCEPTANCE / HANDOFF / docs 同步；`test/structured.test.mjs` 的 engines 断言随范围更新，`test/pack.test.mjs` 按 1.5.0 发版态重钉。
+- **回归**：236/236 测试通过，lint 0 errors / 21 warnings，`desktop-check` 30/30 PASS（本机已安装 rc.5、显式 `--host-version 0.4.0-rc.1`、显式 `--host-version 0.4.0-rc.5`），theme-contrast 80/80 PASS，hue 12/12 PASS，pack 70 文件 / 1968679 B / unpacked 3180097 B。
+
 ## 1.4.8 — 2026-12-24
 
 **English**

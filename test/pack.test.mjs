@@ -19,17 +19,18 @@ test('pack：鲸鱼娘 JSON/许可/署名随包，1.0 草稿不随包', () => {
   assert.equal(files.includes('test/fixtures/persona-gate/no-persona.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/persona-append.md'), false, 'pack should exclude old gate fixture')
   assert.equal(files.includes('test/fixtures/persona-gate/style-override.md'), false, 'pack should exclude old gate fixture')
-  assert.equal(files.length, 70, 'pack file count must match 1.4.7 dev (1.4.6 had 69; new test/reminder-turn-stability.test.mjs makes 70)')
+  assert.equal(files.length, 70, 'pack file count must match 1.5.0 release (1.4.6 had 69; new test/reminder-turn-stability.test.mjs makes 70)')
   // 体积断言带 16 KB 容差：tar 条目的平台元数据（权限位等）让同一内容在
   // Linux CI 与本地 Windows 上相差 ~137 B，精确字节断言跨平台不稳定。
-  // 本地基线为 2026-12-24 1.4.8 发版态（仅元数据：dshReleases 登记 rc.4/rc.5，
-  // CHANGELOG/ACCEPTANCE/README 版本行随包，分析文档已排除；1,966,470 / 3,173,085，文件数 70）；
+  // 本地基线为 2026-12-27 1.5.0 发版态（仅元数据：version 1.5.0、engines.dsh 放宽到 <0.5.0-0、
+  // dshReleases 登记 0.4.0-rc.1~rc.5，CHANGELOG/ACCEPTANCE/README 随包，HOST-COMPAT/MAINTENANCE 文档已排除；
+  // 1,968,679 / 3,180,097，文件数 70）；1.4.8 发版态为 1,966,470 / 3,173,085；
   // 1.4.7 发版态为 1,965,769 / 3,170,782；1.4.6 发版态为 1,961,215 / 3,156,290（文件数 69）；
   // 1.4.5 发版态为 1,944,114 / 3,110,272；1.4.4 开发态为 1,937,636 / 3,090,345；
   // 1.4.2 为 1,932,319 / 3,073,576；1.4.1 为 1,929,825 / 3,063,278；1.3.11 为 1,924,256 / 3,048,103；
-  // CI 以 16 KB 容差校验（1.4.7 的 16,492 B 增量已贴近容差上沿；1.4.8 文档增量超过后按发版态重钉）。
-  const PINNED_SIZE = 1966470
-  const PINNED_UNPACKED = 3173085
+  // CI 以 16 KB 容差校验（1.4.7 的 16,492 B 增量贴近容差上沿；1.4.8 起每次发版按发版态重钉）。
+  const PINNED_SIZE = 1968679
+  const PINNED_UNPACKED = 3180097
   const TOLERANCE = 16384
   assert.ok(
     Math.abs(parsed[0].size - PINNED_SIZE) <= TOLERANCE,

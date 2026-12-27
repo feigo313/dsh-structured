@@ -1308,7 +1308,7 @@ test('仓库边界：不 append 消息、不碰 pre-step / 工具服务、files 
   assert.equal(pkg.dsh.client.platform, 'web')
   assert.equal(pkg.exports['./client'], './lib/client.js')
   assert.match(pkg.engines.dsh, /0\.1\.7-rc\.2/)
-  assert.equal(pkg.engines.dsh, '>=0.1.7-rc.2 <0.4.0-0')
+  assert.equal(pkg.engines.dsh, '>=0.1.7-rc.2 <0.5.0-0')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.2.1-rc.2'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.2.1-rc.3'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.2.1-rc.5'], 'compatible')
