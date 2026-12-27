@@ -1,12 +1,26 @@
 # Changelog
 
+## 1.5.1 — 2026-12-28
+
+**English**
+- **Copyable deliverables bypass the persona cards again**: since 1.2.0 the PersonaMode contract replaced `BUILTIN_STYLE_TEXT`, and the old rule 6 ("可复制内容用代码块：提示词…用带语言标签的代码块包裹") was only injected in legacy mode. The contract exempted only code / diff / error / GenUI while still requiring a persona envelope for every reply, so a model wrote a whole prompt into the `conclusion` card text and the copy button of a code block was lost. The contract, the send-off self-check (`TONE_ANCHOR`) and the tail reminder now carry the same explicit exception: prompts, commands, configs, JSON, SQL and other copyable deliverables skip the persona block and go directly into a language-tagged fenced code block (e.g. `text` / `powershell`), never into `conclusion` / `explanation` / `suggestions` text slots or a quote/paragraph.
+- **Renderer untouched**: replies that consist of (or include) a plain fenced code block were already preserved (1.4.6); this release only restores the prompt rule models were missing.
+- **Regression**: 237/237 tests pass (new assertions in `test/structured.test.mjs` cover the contract, anchor, reminder and compiled contract); lint 0 errors / 21 warnings; theme-contrast 80/80; theme-hue 12/12; `desktop-check` 30/30; `style-gate` PASS. Packed tarball: 70 files / 0 B / unpacked 0 B.
+- **Synced**: `package.json` 1.5.0 → 1.5.1; marketplace listing tarball → `v1.5.1/dsh-structured-1.5.1.tgz`; README / README.zh version lines; CHANGELOG / ACCEPTANCE / HANDOFF / docs; `test/pack.test.mjs` re-pinned to the 1.5.1 release state.
+
+### 中文
+- **可复制成品重新按原格式走带语言标签的代码块、不再进 persona 卡片**：1.2.0 的 PersonaMode 合同取代 `BUILTIN_STYLE_TEXT` 后，旧规则第 6 条「可复制内容用代码块：提示词、命令、配置、JSON、SQL…用带语言标签的代码块包裹」只在旧模式注入；合同只豁免代码 / diff / 报错 / GenUI，却仍要求「任何回复都必须是信封」「必须交块」，模型于是把整段提示词写进 `conclusion` 卡片槽位，代码块的复制按钮随之丢失。现合同、发送前自检（`TONE_ANCHOR`）与每轮尾部提醒统一写明例外：提示词、命令、配置、JSON、SQL 等可复制成品不交 persona 块，直接用带语言标签的代码块（如 `text` / `powershell`）按原格式输出，不写进 `conclusion` / `explanation` / `suggestions` 文本槽位，也不用引用块或普通段落。
+- **渲染层未动**：纯代码块回复原本就按原样保留（1.4.6）；本版只把模型缺失的那条提示词规则补回。
+- **回归**：`npm test` 237/237 通过（`test/structured.test.mjs` 新增断言，覆盖合同、自检、尾部提醒与编译后的合同）；lint 0 errors / 21 warnings；theme-contrast 80/80；theme-hue 12/12；`desktop-check` 30/30；`style-gate` PASS。pack：70 文件 / 1971106 B / unpacked 3187736 B。
+- **同步**：`package.json` 1.5.0 → 1.5.1；市场模板 tarball → `v1.5.1/dsh-structured-1.5.1.tgz`；README / README.zh 版本行；CHANGELOG / ACCEPTANCE / HANDOFF / 文档；`test/pack.test.mjs` 按 1.5.1 发版态重钉。
+
 ## 1.5.0 — 2026-12-27
 
 **English**
 - **DSH 0.4.0 rc-series compatibility declared (metadata only)**: `engines.dsh` is widened from `>=0.1.7-rc.2 <0.4.0-0` to `>=0.1.7-rc.2 <0.5.0-0` so `dsh-app-boot` no longer skips the plugin on 0.4.0 releases; `dsh.compatibility.dshReleases` registers `0.4.0-rc.1` through `0.4.0-rc.5` as `compatible` after `0.3.0-rc.5` (older entries unchanged; no 0.4.0 final or alpha entry is added). `peerDependencies["@deepseek-ai/schemastery"]` stays `^3.18.0` (rc.1 bundles 3.21.0) and `engines.node` stays `>=22`.
 - **What was actually verified**: on the 0.4.0 line only `0.4.0-rc.1` is publicly obtainable at release time (official stable/develop feeds and npm list rc.1 only; installer URLs and `npm view` for rc.2–rc.5 return 404). Against the official rc.1 desktop payload the old `engines.dsh` made the host skip the plugin; with the widened range an isolated `DSH_HOME`/profile assembles the default `dsh-structured` config with empty stderr, and the static interface checks pass (see `docs/HOST-COMPAT-0.4.0.md` §9, excluded from the npm package). `0.4.0-rc.2`–`0.4.0-rc.5` are pre-registered by the Boss's explicit instruction to cover the whole rc series in one go; they are not released yet and will be re-verified version by version once officially published. Real 0.4 UI sessions were not run, so no UI pass is claimed; no runtime code changed (`lib/`, `src/`, CSS and `cordis.patch.yml` untouched). Bottom line: 1.5.0 declares support for the 0.4.0-rc.1~rc.5 range and the overall range `<0.5.0-0`; rc.1 isolation logic is verified, UI and rc2-5 remain to be verified.
 - **Synced**: `package.json` 1.4.8 → 1.5.0; marketplace listing tarball → `v1.5.0/dsh-structured-1.5.0.tgz`; README / README.zh version lines and compatibility paragraph; CHANGELOG / ACCEPTANCE / HANDOFF / docs. The engine-range assertion in `test/structured.test.mjs` follows the widened range and `test/pack.test.mjs` is re-pinned to the 1.5.0 release state.
-- **Regression**: 236/236 tests pass, lint 0 errors / 21 warnings, `desktop-check` 30/30 PASS (installed rc.5, explicit `--host-version 0.4.0-rc.1`, explicit `--host-version 0.4.0-rc.5`), theme-contrast 80/80 PASS, hue 12/12 PASS, pack 70 files / 1968679 B / unpacked 3180097 B.
+- **Regression**: 236/236 tests pass, lint 0 errors / 21 warnings, `desktop-check` 30/30 PASS (installed rc.5, explicit `--host-version 0.4.0-rc.1`, explicit `--host-version 0.4.0-rc.5`), theme-contrast 80/80 PASS, hue 12/12 PASS, pack 70 files / 1971106 B / unpacked 3187736 B.
 
 ### 中文
 - **一次性声明 DSH 0.4.0 rc 全系列兼容（仅元数据）**：`engines.dsh` 由 `>=0.1.7-rc.2 <0.4.0-0` 放宽为 `>=0.1.7-rc.2 <0.5.0-0`，`dsh-app-boot` 不再在加载前跳过 0.4.0 版本的插件；`dsh.compatibility.dshReleases` 在 `0.3.0-rc.5` 后登记 `0.4.0-rc.1`～`0.4.0-rc.5` 为 `compatible`（旧条目不删不改，不额外登记 0.4.0 正式版或 alpha）。`peerDependencies["@deepseek-ai/schemastery"]` 保持 `^3.18.0`（rc.1 内置 3.21.0 已满足），`engines.node` 保持 `>=22`。

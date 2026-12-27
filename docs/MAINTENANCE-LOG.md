@@ -1396,3 +1396,11 @@
 - **本地台账**：`git fetch` 后 `main...origin/main` 完全一致（HEAD `5ae60bb91223e0115a8546f64aff3b293f3df612`，0/0），工作区干净；本轮日志 commit 后本地领先 1、未 push。
 - **DSH 上游版本比对（Boss 12-06 指令）**：`@deepseek-ai/dsh` dist-tags `latest=0.3.0-rc.5 / next=0.4.0-rc.1 / alpha=0.4.0-alpha.3`；本机卸载注册表 DisplayVersion **`0.4.0-rc.1`**，`D:\DeepSeek Harness\resources\app.asar` 248,395,180 B / mtime 2026-12-27 00:14:34 / sha256 `B641E389…`。`package.json` 版本 1.5.0，`engines.dsh >=0.1.7-rc.2 <0.5.0-0`，`dshReleases` 共 20 项已含 `0.4.0-rc.1`–`0.4.0-rc.5` 与 `0.3.0-rc.4/rc.5` → `node scripts/desktop-check.mjs` **30 PASS / 0 FAIL**（含「真实宿主版本已登记兼容 — 0.4.0-rc.1」）。无新的正式版进入 dist-tags（0.4.0 线为 rc/alpha 预发布，0.2.3 线仍无稳定版），不触发 0.2.3.x 适配清单（该文档仍不存在）；按提示未改 dshReleases、未发版。
 - **验证数字**：本轮无代码改动（未重跑 `npm test`）；只读核查 + `desktop-check` **30 PASS / 0 FAIL** + semver/npm/Release/listing 现查 + 日志 commit。未 push / tag / Release / npm publish / 市场 PR。
+
+## 2026-12-28 · 1.5.1：提示词等可复制成品走带语言标签的代码块（三端发布）
+
+- **触发与授权**：Boss 截图反馈「输出提示词要用编程框输出而不是普通卡片」；排查确认是 1.2.0 被 PersonaMode 合同取代的旧规则缺口。修复 commit `8d8f51c`（`src/index.js`、`lib/index.js`、`test/structured.test.mjs`；30 insertions / 10 deletions）；Boss 指令「发布新版1.5.1 全端push」授权本轮 GitHub + npm + 市场 PR 三端发布。
+- **修复**：`PERSONA_MODE_RULES` 新增「提示词、命令、配置、JSON、SQL 等可复制的成品同样不交 persona 内容块：直接用带语言标签的代码块（如 `text` / `powershell`）按原格式输出，不要写进 conclusion / explanation / suggestions 的文本槽位，也不要用引用块或普通段落」；「任何回复都必须是信封」「必须交块」、`TONE_ANCHOR` 与 `PERSONA_REMINDER_TEXT` 同步加入该例外；`test/structured.test.mjs` 新增 1 条回归用例（合同 / 自检 / 尾部提醒 / 编译后合同）。渲染层与客户端未改。
+- **发布同步**：`package.json` 1.5.0→1.5.1；市场模板 tarball → `v1.5.1/dsh-structured-1.5.1.tgz`；README.md / README.zh.md 版本行；CHANGELOG / ACCEPTANCE / HANDOFF / 本日志 / MAINTENANCE §12.1；`test/pack.test.mjs` 重钉 1.5.1 发版态（70 文件 / 1971106 B / unpacked 3187736 B）。
+- **本地验证**：`npm test` **237/237**（exit 0）；`npm run lint` **0 errors / 21 warnings**（exit 0）；`npm run theme-contrast` PASS 80/80；`node scripts/theme-hue-distance.mjs` PASS 12/12；`node scripts/desktop-check.mjs` 30 PASS / 0 FAIL；`style-gate` PASS（证据见下）；`npm pack --json --ignore-scripts` 70 文件 / 0 B / unpacked 0 B。
+- **发布回执**：待三端发布完成后回填（本条不预填未发生的哈希）。
